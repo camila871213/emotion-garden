@@ -1717,164 +1717,233 @@
   var jungleAnswered = false;
 
   var UNITS = {
-    self: { name: '處己', sub: '覺察自己的身體訊號', icon: '🧠', tint: 'bg-primary/30', prompt: '他現在的身體感覺是？' },
-    social: { name: '處人', sub: '選出最好的回應', icon: '🤝', tint: 'bg-secondary/30', prompt: '你會怎麼回應？' },
-    env: { name: '處環境', sub: '找到平靜的策略', icon: '🌿', tint: 'bg-tertiary/30', prompt: '這時候可以怎麼做？' }
+    self: { name: '處己', icon: '🧠', tint: 'bg-primary/30' },
+    social: { name: '處人', icon: '🤝', tint: 'bg-secondary/30' },
+    env: { name: '處環境', icon: '🌿', tint: 'bg-tertiary/30' }
   };
 
+  // 15 關的社會性故事。依 Social Stories 10.4 準則（Gray et al., 2023）撰寫：
+  // 標題（name）＋開頭、中間、結尾；每篇只有一句指導句，其餘是描述句。
+  // 文字與 thesis-notes 的改寫稿一致，要改句子時兩邊一起改，改完重跑 node tools/zhuyin/build.mjs。
   var SCENARIOS = [
-    { unit: 'self', emoji: '📄', scene: '考卷發回來了，分數比想的低。',
-      // panels：示範用「翻頁看四格漫畫」的佔位版面，之後可換成 Stitch 畫的真實分鏡圖
-      panels: [
-        { emoji: '🏫', caption: '下課鐘聲響了，老師開始發考卷。' },
-        { emoji: '📄', caption: '拿到考卷，分數比想的低很多。' },
-        { emoji: '💓', caption: '心跳突然變快，手心也濕濕的。' }
+    // 第 1 關
+    { unit: 'self', emoji: '📄', name: '考卷分數比我想的低',
+      cards: [
+        { emoji: '🏫', caption: '有時候，老師會在教室發考卷。我很想考 100 分。' },
+        { emoji: '📄', caption: '拿到考卷，我發現只有 58 分。分數和我想要的不一樣，我可能會覺得難過。' },
+        { emoji: '🙋', caption: '我可以問老師：「這一題可以怎麼寫？」老師可能會陪我看寫錯的題目。' },
+        { emoji: '🌱', caption: '考試分數有時高、有時低，看懂寫錯的題目能幫助我學習。' }
       ],
+      practice: { type: 'say', caption: '我可以問老師：「這一題可以怎麼寫？」' },
+      emotion: '難過',
       options: [
-        { emoji: '💓', label: '心跳變快', correct: true, feedback: '沒錯！這是緊張的身體訊號 💛' },
-        { emoji: '🥱', label: '想打哈欠', correct: false, feedback: '再想想，這種時候身體通常會…' }
+        { label: '我很想考 100 分，只有 58 分', correct: true },
+        { label: '考卷的分數比我想的高', correct: false }
       ] },
-    { unit: 'self', emoji: '📓', scene: '忘記帶作業了，快上課了。',
-      options: [
-        { emoji: '😟', label: '肚子緊緊的', correct: true, feedback: '對，緊張時肚子常會緊緊的！' },
-        { emoji: '🕺', label: '想跳舞', correct: false, feedback: '再想想，這時候的身體感覺是…' }
-      ] },
-    { unit: 'self', emoji: '📝', scene: '上台報告忘詞了。',
-      // 老師提供的社會性故事內容
-      panels: [
-        { tag: 'trigger', caption: '上台報告時，我突然忘記接下來要說什麼。', emoji: '📝💦' },
-        { tag: 'view', tagLabel: '身體訊號', caption: '臉突然發燙、腦袋一片空白，這是緊張的感覺。', emoji: '😳' },
-        { tag: 'guide', caption: '我可以深呼吸，看小抄提示卡，慢慢想起來。', emoji: '🌬️' },
-        { tag: 'affirm', caption: '想起來後順利講完，我鬆了一口氣。', emoji: '🌻' }
+    // 第 2 關
+    { unit: 'self', emoji: '📓', name: '忘記帶作業的時候',
+      cards: [
+        { emoji: '📚', caption: '有些小朋友有時候會忘記帶作業。上課前，同學在教室幫忙收作業。' },
+        { emoji: '🎒', caption: '我打開書包找作業。有時候，我會發現作業沒有帶。' },
+        { emoji: '🙋', caption: '我不知道接下來怎麼辦，可能會覺得害怕。我可以告訴老師：「我忘記帶作業了。」' },
+        { emoji: '🗓️', caption: '老師可能會告訴我什麼時候補交。' },
+        { emoji: '🤝', caption: '忘記帶作業是可能發生的事，老師知道以後，可能會幫我想辦法。' }
       ],
+      practice: { type: 'say', caption: '我可以告訴老師：「我忘記帶作業了。」' },
+      emotion: '害怕',
       options: [
-        { emoji: '😳', label: '臉發燙、腦袋空白', correct: true, feedback: '對，緊張時常會這樣，深呼吸就會慢慢好轉！' },
-        { emoji: '😴', label: '想睡覺', correct: false, feedback: '再想想，這時候的身體感覺是…' }
+        { label: '作業沒有帶，我不知道怎麼辦', correct: true },
+        { label: '同學在幫忙收作業，我很想收', correct: false }
       ] },
-    { unit: 'self', emoji: '🎒', scene: '同學誤會東西是我拿的。',
-      panels: [
-        { tag: 'trigger', caption: '東西不見了，同學說是我拿的，但不是我。', emoji: '🎒❓' },
-        { tag: 'view', tagLabel: '身體訊號', caption: '心裡覺得委屈、想哭，這是被誤會的感覺。', emoji: '🥺' },
-        { tag: 'guide', caption: '深呼吸，平靜地說「不是我拿的」，請老師幫忙。', emoji: '✋' },
-        { tag: 'affirm', caption: '老師澄清後，誤會解開了。', emoji: '🤝' }
+    // 第 3 關
+    { unit: 'self', emoji: '📝', name: '上台報告忘了下一句',
+      cards: [
+        { emoji: '🎤', caption: '上課時，我有時候要上台報告。台下的同學和老師會聽我說話。' },
+        { emoji: '👀', caption: '我可能會突然忘記下一句。大家看著我，我可能覺得害怕，臉也熱熱的。' },
+        { emoji: '🌬️', caption: '我可以深呼吸一次，再看我的提示卡。提示卡上的字可能幫助我想起來。' },
+        { emoji: '🤝', caption: '別人上台時也可能忘詞，忘詞是可能發生的事。' }
       ],
+      practice: { type: 'do', caption: '我可以深呼吸一次，再看我的提示卡。' },
+      emotion: '害怕',
       options: [
-        { emoji: '🥺', label: '委屈、想哭', correct: true, feedback: '對，被誤會時常會這樣，說出來會好一點！' },
-        { emoji: '😆', label: '覺得很好笑', correct: false, feedback: '再想想，被誤會的時候身體感覺是…' }
+        { label: '忘記下一句，大家看著我', correct: true },
+        { label: '同學沒有在聽我說話', correct: false }
       ] },
-    { unit: 'self', emoji: '🧍', scene: '排隊買午餐等了好久。',
-      panels: [
-        { tag: 'trigger', caption: '排隊買午餐，隊伍好長，等了好久。', emoji: '🧍‍♂️🧍‍♀️🧍' },
-        { tag: 'view', tagLabel: '身體訊號', caption: '覺得不耐煩、想插隊，這是等待的煩躁感。', emoji: '😖' },
-        { tag: 'guide', caption: '深呼吸，告訴自己「快輪到我了」。', emoji: '🖐️' },
-        { tag: 'affirm', caption: '輪到我了，順利買到想要的餐點。', emoji: '🍱' }
+    // 第 4 關
+    { unit: 'self', emoji: '🎒', name: '被同學誤會的時候',
+      cards: [
+        { emoji: '🎒', caption: '有時候，同學的東西會不見。同學找不到東西，可能會著急。' },
+        { emoji: '❓', caption: '同學可能以為是我拿的，可是我沒有拿。被誤會時，我可能會覺得難過。' },
+        { emoji: '✋', caption: '我可以告訴老師：「不是我拿的，請幫幫我。」老師可能會問大家發生了什麼事。' },
+        { emoji: '🤝', caption: '別人有時候會弄錯，老師知道以後，可能會幫忙弄清楚。' }
       ],
+      practice: { type: 'say', caption: '我可以告訴老師：「不是我拿的，請幫幫我。」' },
+      emotion: '難過',
       options: [
-        { emoji: '😖', label: '不耐煩、想插隊', correct: true, feedback: '對，等待久了常會這樣，慢慢數數會好一點！' },
-        { emoji: '🥱', label: '完全不在意', correct: false, feedback: '再想想，等很久的時候身體感覺是…' }
+        { label: '我沒有拿，同學卻以為是我', correct: true },
+        { label: '同學把東西送給我', correct: false }
       ] },
-    { unit: 'social', emoji: '🛝', scene: '同學一直霸占鞦韆不讓你玩。',
-      cue: '😠 他皺著眉頭、抓緊鞦韆不放 → 這是不高興、不想讓的樣子',
-      options: [
-        { emoji: '🙂', label: '我們輪流玩好嗎？', correct: true, feedback: '很棒！說出來，大家都能玩到 🌟' },
-        { emoji: '😤', label: '你很自私耶！', correct: false, feedback: '這樣說可能會吵起來，再想想？' }
-      ] },
-    { unit: 'social', emoji: '📋', scene: '分組報告，同學都不幫忙。',
-      cue: '😞 他低著頭、不說話 → 這是不知道怎麼做、有點不好意思的樣子',
-      options: [
-        { emoji: '🙂', label: '你需要幫忙嗎？', correct: true, feedback: '關心對方，事情更容易一起解決！' },
-        { emoji: '😠', label: '隨便你，爛透了', correct: false, feedback: '這樣說會傷感情，再想想？' }
-      ] },
-    { unit: 'social', emoji: '🚗', scene: '同學在玩我最想玩的玩具車。',
-      // 社會性故事四格漫畫（Carol Gray 格式：觸發→觀點→指導→肯定），老師提供
-      panels: [
-        { tag: 'trigger', caption: '下課時，我看到同學正在玩我最想玩的玩具車。',
-          svg: '<svg viewBox="0 0 100 100" width="140" height="140"><circle cx="50" cy="40" r="20" fill="#E2E8F0" /><rect x="35" y="60" width="30" height="30" rx="4" fill="#E2E8F0" /><rect x="40" y="65" width="20" height="15" fill="#F6AD55" /><circle cx="45" cy="80" r="4" fill="#4A5568" /><circle cx="55" cy="80" r="4" fill="#4A5568" /><path d="M 20 40 Q 30 35 40 40" stroke="#FC8181" stroke-width="2" stroke-dasharray="4,4" fill="none" /></svg>' },
-        { tag: 'view', caption: '我很想玩，但如果我沒問就直接搶過來，同學會很難過。',
-          svg: '<svg viewBox="0 0 100 100" width="140" height="140"><path d="M 10 50 Q 10 20 50 20 Q 90 20 90 50 Q 90 80 50 80 Q 20 80 10 50" fill="#EBF8FF" stroke="#90CDF4" stroke-width="2" /><circle cx="20" cy="85" r="5" fill="#EBF8FF" stroke="#90CDF4" stroke-width="2" /><circle cx="10" cy="95" r="3" fill="#EBF8FF" stroke="#90CDF4" stroke-width="2" /><circle cx="50" cy="45" r="15" fill="#FED7D7" /><path d="M 45 42 L 48 45 M 55 42 L 52 45" stroke="#9B2C2C" stroke-width="2" /><path d="M 45 52 Q 50 48 55 52" stroke="#9B2C2C" stroke-width="2" fill="none" /><path d="M 45 47 L 45 55 M 55 47 L 55 55" stroke="#63B3ED" stroke-width="2" stroke-dasharray="2,2" /></svg>' },
-        { tag: 'guide', caption: '我可以走到他旁邊，輕輕地說：「請問你玩完可以借我嗎？」',
-          svg: '<svg viewBox="0 0 100 100" width="140" height="140"><circle cx="30" cy="60" r="15" fill="#C6F6D5" /><rect x="40" y="15" width="50" height="30" rx="8" fill="#FFFFFF" stroke="#48BB78" stroke-width="2" /><polygon points="45,45 50,45 40,55" fill="#FFFFFF" /><line x1="45" y1="45" x2="40" y2="55" stroke="#48BB78" stroke-width="2" /><line x1="40" y1="55" x2="50" y2="45" stroke="#48BB78" stroke-width="2" /><text x="65" y="35" font-size="12" text-anchor="middle" fill="#2F855A" font-weight="bold">可以借我嗎？</text></svg>' },
-        { tag: 'affirm', caption: '同學答應了！在等待時，我可以先玩別的，最後我們都能開心地玩。',
-          svg: '<svg viewBox="0 0 100 100" width="140" height="140"><circle cx="35" cy="45" r="15" fill="#C6F6D5" /><circle cx="65" cy="45" r="15" fill="#FEEBC8" /><path d="M 30 42 Q 32 40 34 42 M 36 42 Q 38 40 40 42" stroke="#22543D" stroke-width="1.5" fill="none" /><path d="M 30 48 Q 35 53 40 48" stroke="#22543D" stroke-width="1.5" fill="none" /><path d="M 60 42 Q 62 40 64 42 M 66 42 Q 68 40 70 42" stroke="#7B341E" stroke-width="1.5" fill="none" /><path d="M 60 48 Q 65 53 70 48" stroke="#7B341E" stroke-width="1.5" fill="none" /><rect x="42" y="65" width="16" height="12" fill="#F6AD55" /><path d="M 50 20 C 45 15 40 25 50 30 C 60 25 55 15 50 20" fill="#FC8181" /></svg>' }
+    // 第 5 關
+    { unit: 'self', emoji: '🧍', name: '排隊買午餐',
+      cards: [
+        { emoji: '🧍', caption: '中午的時候，很多人會排隊買午餐。排隊讓大家知道誰先、誰後。' },
+        { emoji: '⏳', caption: '前面的人很多時，我要等比較久。我的肚子可能很餓，心裡有一點生氣。' },
+        { emoji: '🖐️', caption: '等待的時候，我可以在心裡慢慢數到十。前面的人買好以後，隊伍可能會往前走。' },
+        { emoji: '🍱', caption: '買午餐有時要等比較久，排隊讓大家照順序買。' }
       ],
+      practice: { type: 'do', caption: '等待的時候，我可以在心裡慢慢數到十。' },
+      emotion: '生氣',
       options: [
-        { emoji: '🙂', label: '可以借我玩嗎？', correct: true, feedback: '對！禮貌詢問，同學也會很樂意分享 🌟' },
-        { emoji: '😤', label: '直接搶過來玩', correct: false, feedback: '搶奪會讓同學難過，故事教我們的方法是？' }
+        { label: '肚子很餓，還要等很久', correct: true },
+        { label: '午餐已經拿到了', correct: false }
       ] },
-    { unit: 'social', emoji: '👟', scene: '同學笑我的鞋子很奇怪。',
-      panels: [
-        { tag: 'trigger', caption: '同學笑我今天穿的鞋子看起來很奇怪。', emoji: '👟😆' },
-        { tag: 'view', caption: '同學可能覺得新奇好玩，不知道這樣笑我會難過。', emoji: '🤔' },
-        { tag: 'guide', caption: '我可以說：「這樣說我會不舒服，請不要這樣。」', emoji: '🛑' },
-        { tag: 'affirm', caption: '同學道歉了，我們繼續一起玩。', emoji: '👍' }
+    // 第 6 關
+    { unit: 'social', emoji: '🛝', name: '我也想玩鞦韆',
+      cards: [
+        { emoji: '🛝', caption: '下課時，很多同學喜歡到操場玩鞦韆。有時候，鞦韆上已經有同學在玩。' },
+        { emoji: '😠', caption: '同學皺著眉頭、抓緊鞦韆，可能還不想換人。我很想玩卻要等，可能會覺得生氣。' },
+        { emoji: '🙋', caption: '我可以問同學：「我們輪流玩好嗎？」同學可能說好，也可能請我再等一下。' },
+        { emoji: '🤝', caption: '鞦韆是大家一起用的，輪流讓不同的人有機會玩。' }
       ],
+      practice: { type: 'say', caption: '我可以問同學：「我們輪流玩好嗎？」' },
+      emotion: '生氣',
       options: [
-        { emoji: '🙂', label: '這樣說我會不舒服', correct: true, feedback: '對！說出感受，同學才會知道要停下來 🌟' },
-        { emoji: '😢', label: '默默走開不說話', correct: false, feedback: '同學可能不知道你的感受，再想想故事教我們的方法？' }
+        { label: '我很想玩，可是要一直等', correct: true },
+        { label: '操場上沒有鞦韆', correct: false }
       ] },
-    { unit: 'social', emoji: '🏃', scene: '同學在玩鬼抓人，我也想加入。',
-      panels: [
-        { tag: 'trigger', caption: '下課時，同學在玩鬼抓人，我也很想加入。', emoji: '🏃‍♂️🏃‍♀️' },
-        { tag: 'view', caption: '同學不知道我想玩，需要我自己開口問。', emoji: '💭' },
-        { tag: 'guide', caption: '我可以走過去問：「請問我可以一起玩嗎？」', emoji: '🙋' },
-        { tag: 'affirm', caption: '同學說好，我開心地加入遊戲。', emoji: '🎉' }
+    // 第 7 關
+    { unit: 'social', emoji: '📋', name: '分組報告的時候',
+      cards: [
+        { emoji: '📋', caption: '上課時，我和同學有時候要分組報告。小組裡的人可能負責不同的工作。' },
+        { emoji: '😞', caption: '有一位同學低著頭、沒有說話，工作還沒開始做。這位同學可能不知道怎麼做，也可能不好意思問。' },
+        { emoji: '🤔', caption: '工作還沒做完，我可能會覺得生氣。我可以問同學：「你需要幫忙嗎？」' },
+        { emoji: '💬', caption: '同學可能會告訴我哪裡不懂。' },
+        { emoji: '🤝', caption: '做事情有困難時，說出來能讓小組知道怎麼分工。' }
       ],
+      practice: { type: 'say', caption: '我可以問同學：「你需要幫忙嗎？」' },
+      emotion: '生氣',
       options: [
-        { emoji: '🙂', label: '我可以一起玩嗎？', correct: true, feedback: '對！開口問,同學才知道你想加入 🌟' },
-        { emoji: '😐', label: '默默站在旁邊看', correct: false, feedback: '同學可能不會發現，再想想故事教我們的方法？' }
+        { label: '小組的工作還沒做完', correct: true },
+        { label: '報告已經全部做好了', correct: false }
       ] },
-    { unit: 'env', emoji: '🎪', scene: '園遊會好吵好擠，頭有點暈。',
-      options: [
-        { emoji: '🧘', label: '找安靜角落深呼吸', correct: true, feedback: '你照顧了自己，超棒的決定！✨' },
-        { emoji: '📢', label: '摀耳朵大叫', correct: false, feedback: '大叫會更累喔，試試安靜角落？' }
-      ] },
-    { unit: 'env', emoji: '🌧️', scene: '校外教學突然下大雨，行程亂了。',
-      options: [
-        { emoji: '🌬️', label: '深呼吸，調整心情', correct: true, feedback: '計畫變動也沒關係，你做得很好！' },
-        { emoji: '😡', label: '生氣一直抱怨', correct: false, feedback: '抱怨改變不了天氣，試試深呼吸？' }
-      ] },
-    { unit: 'env', emoji: '🔔', scene: '消防演習警報聲很大聲。',
-      panels: [
-        { tag: 'trigger', caption: '學校突然響起消防演習警報，聲音很大很尖銳。', emoji: '🔔🔊' },
-        { tag: 'view', tagLabel: '身體訊號', caption: '覺得耳朵很痛、心跳加快，這是被嚇到的感覺。', emoji: '😨' },
-        { tag: 'guide', caption: '摀住耳朵保護自己，跟著大家排隊走出教室。', emoji: '🙉' },
-        { tag: 'affirm', caption: '演習結束，恢復安靜，我覺得安心多了。', emoji: '😌' }
+    // 第 8 關
+    { unit: 'social', emoji: '🚗', name: '我想玩玩具車',
+      cards: [
+        { emoji: '🧸', caption: '下課時，同學有時候會在教室玩玩具。我看到同學正在玩我很想玩的玩具車。' },
+        { emoji: '🚗', caption: '同學正玩得開心，可能還不想借別人。我現在玩不到，可能會覺得難過。' },
+        { emoji: '🙋', caption: '我可以輕輕地問：「你玩完可以借我嗎？」同學可能答應，也可能還想再玩一會兒。' },
+        { emoji: '🤝', caption: '我開口問過，同學才會知道我也想玩。' }
       ],
+      practice: { type: 'say', caption: '我可以輕輕地問：「你玩完可以借我嗎？」' },
+      emotion: '難過',
       options: [
-        { emoji: '😨', label: '耳朵痛、心跳加快', correct: true, feedback: '對，巨大聲音會讓身體這樣反應，摀耳朵保護自己！' },
-        { emoji: '😴', label: '想睡覺', correct: false, feedback: '再想想，突然的巨大聲音會讓身體有什麼感覺？' }
+        { label: '我很想玩，現在卻玩不到', correct: true },
+        { label: '玩具車壞掉了', correct: false }
       ] },
-    { unit: 'env', emoji: '🪑', scene: '老師宣布明天要重新排座位。',
-      panels: [
-        { tag: 'trigger', caption: '老師宣布，明天班上要重新安排座位。', emoji: '🪑🔄' },
-        { tag: 'view', tagLabel: '身體訊號', caption: '心裡覺得不安，不知道會坐在哪裡。', emoji: '😰' },
-        { tag: 'guide', caption: '深呼吸，告訴自己「換座位也可以認識新同學」。', emoji: '✏️' },
-        { tag: 'affirm', caption: '換到新位置，旁邊同學也很友善。', emoji: '🌟' }
+    // 第 9 關
+    { unit: 'social', emoji: '👟', name: '同學笑我的鞋子',
+      cards: [
+        { emoji: '👟', caption: '在學校，同學有時候會注意到我穿的鞋子。有一位同學看著我的鞋子笑，說它很奇怪。' },
+        { emoji: '😆', caption: '每個人覺得好看的鞋子可能不一樣。同學可能不知道，這樣說會讓我難過。' },
+        { emoji: '💬', caption: '我可以告訴同學：「你這樣說，我覺得不舒服。」同學可能會停下來，也可能聽不明白。' },
+        { emoji: '🧑‍🏫', caption: '老師知道以後，可能會幫忙。' },
+        { emoji: '💛', caption: '我說出感覺，別人比較能知道我心裡在想什麼。' }
       ],
+      practice: { type: 'say', caption: '我可以告訴同學：「你這樣說，我覺得不舒服。」' },
+      emotion: '難過',
       options: [
-        { emoji: '😰', label: '心裡不安', correct: true, feedback: '對，面對改變常會這樣，深呼吸會有幫助！' },
-        { emoji: '😆', label: '完全不在乎', correct: false, feedback: '再想想，面對突然的改變身體感覺是…' }
+        { label: '同學笑我的鞋子', correct: true },
+        { label: '同學稱讚我的鞋子', correct: false }
       ] },
-    { unit: 'env', emoji: '🐝', scene: '一隻蜜蜂突然飛進教室。',
-      panels: [
-        { tag: 'trigger', caption: '上課時，一隻蜜蜂突然飛進了教室。', emoji: '🐝🪟' },
-        { tag: 'view', tagLabel: '身體訊號', caption: '覺得很害怕、想尖叫，這是被嚇到的感覺。', emoji: '😱' },
-        { tag: 'guide', caption: '深呼吸，安靜舉手告訴老師，不要揮手拍打。', emoji: '🤫' },
-        { tag: 'affirm', caption: '老師打開窗戶，蜜蜂飛走了，教室恢復平靜。', emoji: '✨' }
+    // 第 10 關
+    { unit: 'social', emoji: '🏃', name: '我想一起玩鬼抓人',
+      cards: [
+        { emoji: '🏃', caption: '下課時，同學有時候會在操場玩鬼抓人。我看到同學跑來跑去，也很想一起玩。' },
+        { emoji: '👀', caption: '同學忙著玩，可能沒有注意到我。我站在旁邊，可能會覺得難過。' },
+        { emoji: '🙋', caption: '我可以走過去問：「我可以一起玩嗎？」同學可能說好，我加入後可能很開心。' },
+        { emoji: '🎲', caption: '同學也可能請我等下一回合。' },
+        { emoji: '🤝', caption: '我說出來，同學才會知道我想一起玩。' }
       ],
+      practice: { type: 'say', caption: '我可以走過去問：「我可以一起玩嗎？」' },
+      prompt: '故事裡的我站在旁邊時，覺得怎麼樣？',
+      emotion: '難過',
       options: [
-        { emoji: '😱', label: '害怕、想尖叫', correct: true, feedback: '對，突然出現的東西會讓人害怕，安靜告訴老師最好！' },
-        { emoji: '🙂', label: '覺得很好玩', correct: false, feedback: '再想想，突然飛進來的蟲子會讓身體感覺是…' }
+        { label: '我很想玩，同學沒注意到我', correct: true },
+        { label: '我不喜歡玩遊戲', correct: false }
+      ] },
+    // 第 11 關
+    { unit: 'env', emoji: '🎪', name: '熱鬧的園遊會',
+      cards: [
+        { emoji: '🎪', caption: '學校有時候會舉辦園遊會。園遊會有攤位、音樂和很多人。' },
+        { emoji: '🎵', caption: '有些人覺得熱鬧很好玩。聲音很大、人很多時，我可能會頭暈，覺得害怕。' },
+        { emoji: '🙋', caption: '我可以告訴老師：「我想到安靜的地方休息。」老師可能會陪我到人比較少的地方。' },
+        { emoji: '🌿', caption: '熱鬧的地方有時讓人不舒服，休息是照顧自己的方法。' }
+      ],
+      practice: { type: 'say', caption: '我可以告訴老師：「我想到安靜的地方休息。」' },
+      emotion: '害怕',
+      options: [
+        { label: '聲音很大、人很多，我頭暈', correct: true },
+        { label: '園遊會取消了', correct: false }
+      ] },
+    // 第 12 關
+    { unit: 'env', emoji: '🌧️', name: '下雨了，行程改變',
+      cards: [
+        { emoji: '🚌', caption: '學校有時候會安排校外教學。我很期待到戶外活動。' },
+        { emoji: '🌧️', caption: '那一天可能突然下大雨。為了大家的安全，老師可能會改變行程。' },
+        { emoji: '😢', caption: '不能照原來的計畫玩，我可能會覺得難過。我可以問老師：「接下來要做什麼？」' },
+        { emoji: '🙋', caption: '老師可能會告訴大家新的安排。' },
+        { emoji: '🌦️', caption: '天氣會改變，行程有時候也會跟著改變。' }
+      ],
+      practice: { type: 'say', caption: '我可以問老師：「接下來要做什麼？」' },
+      emotion: '難過',
+      options: [
+        { label: '很期待的活動改變了', correct: true },
+        { label: '天氣很好，可以出去玩', correct: false }
+      ] },
+    // 第 13 關
+    { unit: 'env', emoji: '🔔', name: '消防演習',
+      cards: [
+        { emoji: '🔔', caption: '學校有時候會舉行消防演習。演習讓大家練習安全地離開教室。' },
+        { emoji: '🔊', caption: '警報聲很大，我可能覺得耳朵不舒服，心裡害怕。老師會告訴大家往哪裡走。' },
+        { emoji: '🙉', caption: '聽到警報時，我可以摀住耳朵，跟著老師走。演習結束後，警報聲會停下來。' },
+        { emoji: '🛡️', caption: '消防演習是在練習保護大家的安全。' }
+      ],
+      practice: { type: 'do', caption: '聽到警報時，我可以摀住耳朵，跟著老師走。' },
+      emotion: '害怕',
+      options: [
+        { label: '警報聲突然很大聲', correct: true },
+        { label: '下課鐘聲很小聲', correct: false }
+      ] },
+    // 第 14 關
+    { unit: 'env', emoji: '🪑', name: '換座位',
+      cards: [
+        { emoji: '🪑', caption: '教室的座位有時候會重新安排。老師告訴大家，明天要換座位。' },
+        { emoji: '📣', caption: '我還不知道會坐在哪裡，可能覺得害怕。換座位後，旁邊的同學可能不一樣。' },
+        { emoji: '🙋', caption: '我可以問老師：「我的新座位在哪裡？」老師可能現在告訴我，也可能請我等到明天。' },
+        { emoji: '👫', caption: '換座位也可能讓我認識新同學。' },
+        { emoji: '🏫', caption: '座位有時會改變，我們還是在同一個班級。' }
+      ],
+      practice: { type: 'say', caption: '我可以問老師：「我的新座位在哪裡？」' },
+      emotion: '害怕',
+      options: [
+        { label: '我不知道會坐在哪裡', correct: true },
+        { label: '座位完全沒有改變', correct: false }
+      ] },
+    // 第 15 關
+    { unit: 'env', emoji: '🐝', name: '蜜蜂飛進教室',
+      cards: [
+        { emoji: '🐝', caption: '蜜蜂有時候會從窗戶飛進教室。突然看到蜜蜂，我可能嚇一跳，覺得害怕。' },
+        { emoji: '😨', caption: '蜜蜂受到驚嚇時，可能會螫人。我可以安靜坐好，舉手告訴老師：「有蜜蜂。」' },
+        { emoji: '✋', caption: '老師知道以後，可能會打開窗戶。蜜蜂可能自己飛出去。' },
+        { emoji: '🛡️', caption: '教室裡有蜜蜂時，老師會照顧大家的安全。' }
+      ],
+      practice: { type: 'do', caption: '我可以安靜坐好，舉手告訴老師：「有蜜蜂。」' },
+      emotion: '害怕',
+      options: [
+        { label: '蜜蜂突然飛進教室', correct: true },
+        { label: '教室裡開了電風扇', correct: false }
       ] }
   ];
-
-  // 統一每一關的流程：沒有另外準備漫畫分鏡的關卡，自動補一格用情境文字當作「翻頁」畫面，
-  // 這樣不管哪一關，玩起來的順序跟版面都一樣（先看畫面 → 再回答），不會有的關卡直接跳答題
-  SCENARIOS.forEach(function (sc) {
-    if (!sc.panels || !sc.panels.length) {
-      sc.panels = [{ emoji: sc.emoji, caption: sc.scene }];
-    }
-  });
 
   var UNIT_KEYS = ['self', 'social', 'env'];
 
@@ -1899,7 +1968,7 @@
 
   // 每一關的 AI 故事影片（第一人稱社會性故事）。檔案放進 assets/jungle-videos/，再在這裡填上「關卡編號: 檔名」即可，例如：
   //   1: 'assets/jungle-videos/level-01.mp4',
-  // 沒填（或影片載入失敗）的關卡，會自動改用圖示＋文字的四格故事當作退回方案。
+  // 沒填（或影片載入失敗）的關卡，直接從故事卡開始。
   var JUNGLE_VIDEOS = {
     2: 'assets/jungle-videos/level-02.mp4'
   };
@@ -1976,61 +2045,62 @@
   }
 
   var junglePanelIndex = 0;
-
-  // 佔位版「四格漫畫」翻頁閱讀器：之後把 caption 的 emoji 佔位框換成 Stitch 畫的分鏡圖即可
-  // 社會性故事四格漫畫的四個階段標籤（Carol Gray Social Story 格式）：觸發／觀點／指導／肯定
-  var STORY_TAGS = {
-    trigger: { label: '觸發', bg: '#FEEBC8', color: '#C05621' },
-    view:    { label: '觀點', bg: '#EBF8FF', color: '#2B6CB0' },
-    guide:   { label: '指導', bg: '#F0FFF4', color: '#2F855A' },
-    affirm:  { label: '肯定', bg: '#FEFCBF', color: '#B7791F' }
-  };
-
   var jungleTouchStartX = null;
 
-  function renderJunglePanels(idx) {
+  // 每一關的順序：（有影片的先看影片）→ 故事卡 → 練一練 → 想一想（心情、原因）
+  // 心情選項固定用紙本測驗的四種表情
+  var STORY_EMOTIONS = [
+    { emoji: '😊', label: '開心' },
+    { emoji: '😢', label: '難過' },
+    { emoji: '😠', label: '生氣' },
+    { emoji: '😨', label: '害怕' }
+  ];
+
+  function storyTitleHtml(sc) {
+    return '<h2 class="max-w-xl bg-white/95 rounded-full px-space-lg py-space-xs shadow-md font-headline-sm text-headline-sm text-primary text-center">' + phoneticText(sc.name) + '</h2>';
+  }
+
+  function speakBtnHtml(text) {
+    return isSimplified() ? '<button type="button" class="simplified-speak-btn flex items-center gap-1.5 px-space-lg py-space-sm rounded-full bg-primary text-on-primary font-label-md text-label-md shadow-md active:scale-95" data-speak="' + escapeHtml(text) + '"><span class="material-symbols-outlined text-[22px]">volume_up</span><span>' + phoneticText('再聽一次') + '</span></button>' : '';
+  }
+
+  // 故事卡：一個畫面一張
+  function renderJungleStory(idx) {
     var sc = SCENARIOS[idx];
-    var u = UNITS[sc.unit];
-    var panel = sc.panels[junglePanelIndex];
-    var isLast = junglePanelIndex === sc.panels.length - 1;
+    var panel = sc.cards[junglePanelIndex];
+    var isLast = junglePanelIndex === sc.cards.length - 1;
     var canGoBack = junglePanelIndex > 0;
-    setJungleTint(u.tint);
+    setJungleTint(UNITS[sc.unit].tint);
     renderJungleLevelBadge(idx);
     renderJungleDots();
-    // panel.tagLabel 可以覆蓋預設標籤文字（例如處己單元把「觀點」顯示成「身體訊號」），顏色still跟著 tag 分類走
-    var tag = panel.tag ? { label: panel.tagLabel || STORY_TAGS[panel.tag].label, bg: STORY_TAGS[panel.tag].bg, color: STORY_TAGS[panel.tag].color } : null;
-    var showVideo = false; // 整關影片改由 renderJungleVideo 負責；這裡是沒有影片時的圖示＋文字四格故事
-    var visualHtml = panel.svg
-        ? '<div class="panel-svg-wrap w-48 sm:w-60 h-48 sm:h-60 rounded-xl bg-white flex items-center justify-center overflow-hidden p-space-sm shadow-md">' + panel.svg + '</div>'
-        : '<span class="text-[56px] sm:text-[72px] leading-tight text-center max-w-full px-space-sm drop-shadow-lg">' + panel.emoji + '</span>';
-    document.getElementById('jungle-content').innerHTML =
+    document.getElementById('jungle-content').innerHTML = jungleStackHtml(
+      storyTitleHtml(sc) +
       // 用 div 而不是 button 當作外層容器，才能在裡面放真正可點擊的「上一格」按鈕
-      '<div id="jungle-panel-frame" class="relative w-full max-w-md sm:max-w-xl rounded-2xl border-4 border-white/80 bg-surface-container shadow-2xl flex flex-col items-center justify-center gap-space-md p-space-xl transition-all active:scale-[0.98] cursor-pointer select-none" style="touch-action: pan-y;">' +
-      '<span class="absolute top-4 left-4 px-space-md py-1 rounded-full bg-white/90 text-on-surface font-label-md text-label-md font-bold">' + (junglePanelIndex + 1) + ' / ' + sc.panels.length + '</span>' +
-      (tag ? '<span class="absolute top-4 right-4 px-space-md py-1 rounded-full font-label-md text-label-md font-bold" style="background:' + tag.bg + ';color:' + tag.color + ';">' + phoneticText(tag.label) + '</span>' : '') +
-      visualHtml +
-      '<div class="w-full max-w-md min-h-[4.5rem] flex items-center justify-center bg-white/95 rounded-xl px-space-lg py-space-md shadow-md">' +
+      '<div id="jungle-panel-frame" class="relative w-full max-w-md sm:max-w-3xl gap-space-sm px-space-xl py-space-md rounded-2xl border-4 border-white/80 bg-surface-container shadow-2xl flex flex-col items-center justify-center transition-all active:scale-[0.98] cursor-pointer select-none" style="touch-action: pan-y;">' +
+      '<span class="absolute top-4 left-4 px-space-md py-1 rounded-full bg-white/90 text-on-surface font-label-md text-label-md font-bold">' + (junglePanelIndex + 1) + ' / ' + sc.cards.length + '</span>' +
+      '<span class="text-[48px] leading-tight text-center drop-shadow-lg">' + panel.emoji + '</span>' +
+      '<div class="w-full max-w-2xl min-h-[4.5rem] flex items-center justify-center bg-white/95 rounded-xl px-space-lg py-space-md shadow-md">' +
       '<p class="font-headline-md text-headline-md text-on-surface text-center leading-relaxed">' + phoneticText(panel.caption) + '</p>' +
       '</div>' +
-      (isSimplified() && !showVideo ? '<button type="button" class="simplified-speak-btn flex items-center gap-1.5 px-space-lg py-space-sm rounded-full bg-primary text-on-primary font-label-md text-label-md shadow-md active:scale-95" data-speak="' + escapeHtml(panel.caption) + '"><span class="material-symbols-outlined text-[22px]">volume_up</span><span>' + phoneticText('再聽一次') + '</span></button>' : '') +
+      '<div class="flex flex-wrap items-center justify-center gap-space-sm">' +
+      speakBtnHtml(panel.caption) +
       (isLast
-        ? '<div class="flex flex-wrap items-center justify-center gap-space-sm">' +
-          '<button type="button" id="jungle-panel-replay" class="px-space-lg h-14 rounded-full bg-white text-on-surface font-label-md text-label-md shadow-lg flex items-center gap-1.5">🔄 ' + phoneticText('再看一次') + '</button>' +
-          '<button type="button" id="jungle-panel-answer" class="px-space-lg h-14 rounded-full bg-primary text-on-primary font-label-md text-label-md shadow-lg flex items-center gap-1.5">❓ ' + phoneticText('回答問題') + '</button></div>'
+        ? '<button type="button" id="jungle-panel-replay" class="px-space-lg h-14 rounded-full bg-white text-on-surface font-label-md text-label-md shadow-lg flex items-center gap-1.5">🔄 ' + phoneticText('再看一次') + '</button>' +
+          '<button type="button" id="jungle-panel-practice" class="px-space-lg h-14 rounded-full bg-primary text-on-primary font-label-md text-label-md shadow-lg flex items-center gap-1.5">✏️ ' + phoneticText('練一練') + '</button>'
         : '<span class="flex items-center gap-1 text-on-surface-variant font-label-md text-label-md pointer-events-none">' + phoneticText('滑動或點一下繼續') + ' <span class="material-symbols-outlined text-[22px]">arrow_forward</span></span>') +
+      '</div>' +
       (canGoBack ? '<button type="button" id="jungle-panel-prev" aria-label="上一格" class="absolute left-3 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/90 hover:bg-white flex items-center justify-center shadow-lg z-10"><span class="material-symbols-outlined text-[26px] text-on-surface">chevron_left</span></button>' : '') +
       (isLast ? '' : '<button type="button" id="jungle-panel-next" aria-label="下一格" class="absolute right-3 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/90 hover:bg-white flex items-center justify-center shadow-lg z-10"><span class="material-symbols-outlined text-[26px] text-on-surface">chevron_right</span></button>') +
-      '</div>';
-    // 有影片時聲音由影片本身負責，不用再疊一層語音朗讀；沒有影片時才用語音朗讀當作退回方案
-    if (isSimplified() && !showVideo) speak(panel.caption);
+      '</div>');
+    if (isSimplified()) speak(panel.caption);
 
     function goNext() {
-      if (isLast) return; // 最後一格由「再看一次／回答問題」兩顆按鈕決定下一步
+      if (isLast) return; // 最後一張由「再看一次／練一練」兩顆按鈕決定下一步
       junglePanelIndex += 1;
-      renderJunglePanels(idx);
+      renderJungleStory(idx);
     }
     function goPrev() {
-      if (canGoBack) { junglePanelIndex -= 1; renderJunglePanels(idx); }
+      if (canGoBack) { junglePanelIndex -= 1; renderJungleStory(idx); }
     }
 
     var frame = document.getElementById('jungle-panel-frame');
@@ -2040,9 +2110,9 @@
     var nextBtn = document.getElementById('jungle-panel-next');
     if (nextBtn) nextBtn.addEventListener('click', function (e) { e.stopPropagation(); goNext(); });
     var replayBtn = document.getElementById('jungle-panel-replay');
-    if (replayBtn) replayBtn.addEventListener('click', function (e) { e.stopPropagation(); junglePanelIndex = 0; renderJunglePanels(idx); });
-    var answerBtn = document.getElementById('jungle-panel-answer');
-    if (answerBtn) answerBtn.addEventListener('click', function (e) { e.stopPropagation(); renderJungleScenario(idx); });
+    if (replayBtn) replayBtn.addEventListener('click', function (e) { e.stopPropagation(); junglePanelIndex = 0; renderJungleStory(idx); });
+    var practiceBtn = document.getElementById('jungle-panel-practice');
+    if (practiceBtn) practiceBtn.addEventListener('click', function (e) { e.stopPropagation(); renderJunglePractice(idx); });
 
     frame.addEventListener('touchstart', function (e) {
       jungleTouchStartX = e.touches[0].clientX;
@@ -2055,6 +2125,42 @@
       e.preventDefault();
       if (dx < 0) goNext(); else goPrev();
     });
+  }
+
+  // 叢林舞台預設的間距較大，故事、練習、題目畫面包一層緊一點的容器，平板橫放時才放得下
+  function jungleStackHtml(inner) {
+    return '<div class="w-full flex flex-col items-center gap-space-sm">' + inner + '</div>';
+  }
+
+  function backToStoryHtml() {
+    return '<button type="button" id="jungle-back-story" class="px-space-md py-space-sm rounded-full bg-white/90 text-on-surface font-label-md text-label-md shadow-md active:scale-95">📖 ' + phoneticText('再看故事') + '</button>';
+  }
+  function toolRowHtml(inner) {
+    return '<div class="flex flex-wrap items-center justify-center gap-space-sm">' + inner + '</div>';
+  }
+  function bindBackToStory(idx) {
+    var b = document.getElementById('jungle-back-story');
+    if (b) b.addEventListener('click', function () { jungleAnswered = false; junglePanelIndex = 0; renderJungleStory(idx); });
+  }
+
+  // 練一練：看（聽）故事裡的指導句，再自己說或做一次，老師在旁邊回應。不錄音、不計分
+  function renderJunglePractice(idx) {
+    var sc = SCENARIOS[idx];
+    var pr = sc.practice;
+    var isSay = pr.type === 'say';
+    setJungleTint(UNITS[sc.unit].tint);
+    renderJungleLevelBadge(idx);
+    renderJungleDots();
+    document.getElementById('jungle-content').innerHTML = jungleStackHtml(
+      storyTitleHtml(sc) +
+      '<div class="inline-flex bg-primary rounded-xl px-space-lg py-space-sm shadow-lg"><p class="font-headline-sm text-headline-sm text-on-primary text-center font-bold">✏️ ' + phoneticText('練一練') + '</p></div>' +
+      '<div class="max-w-2xl bg-white/95 rounded-xl px-space-xl py-space-lg shadow-md"><p class="font-headline-md text-headline-md text-on-surface text-center leading-relaxed">' + phoneticText(pr.caption) + '</p></div>' +
+      '<p class="font-headline-sm text-headline-sm text-white drop-shadow-lg">' + (isSay ? '🗣️ ' + phoneticText('換我說說看') : '🙌 ' + phoneticText('換我做做看')) + '</p>' +
+      '<button type="button" id="jungle-practice-done" class="px-space-xl h-14 rounded-full bg-primary text-on-primary font-label-md text-label-md shadow-xl">' + phoneticText('我練習好了') + ' →</button>' +
+      toolRowHtml(speakBtnHtml(pr.caption) + backToStoryHtml()));
+    bindBackToStory(idx);
+    document.getElementById('jungle-practice-done').addEventListener('click', function () { renderJungleQuestion(idx, 1); });
+    if (isSimplified()) speak(pr.caption);
   }
 
   function pickAssistFairy() {
@@ -2076,39 +2182,46 @@
     return sc._order;
   }
 
-  function renderJungleScenario(idx, excludedOis) {
+  // 想一想：step 1 問心情（四種表情），step 2 問原因
+  function renderJungleQuestion(idx, step, excludedOis) {
     excludedOis = excludedOis || [];
+    jungleAnswered = false;
     var sc = SCENARIOS[idx];
-    var u = UNITS[sc.unit];
-    setJungleTint(u.tint);
+    setJungleTint(UNITS[sc.unit].tint);
     renderJungleLevelBadge(idx);
     renderJungleDots();
-    var order = getOptionOrder(sc);
-    var html = '<div class="text-[96px] sm:text-[112px] leading-none drop-shadow-lg">' + sc.emoji + '</div>' +
-      '<div class="max-w-lg bg-white/95 rounded-xl px-space-lg py-space-md shadow-md"><p class="font-headline-md text-headline-md text-on-surface text-center leading-relaxed">' + phoneticText(sc.scene) + '</p></div>' +
-      (sc.cue ? '<div class="max-w-lg bg-white/85 backdrop-blur-sm rounded-xl px-space-lg py-space-sm shadow-md"><p class="font-label-lg text-label-lg text-on-surface text-center leading-relaxed">' + phoneticText(sc.cue) + '</p></div>' : '') +
-      '<div class="inline-flex bg-primary rounded-xl px-space-lg py-space-sm shadow-lg"><p class="font-headline-sm text-headline-sm text-on-primary text-center font-bold">❓ ' + phoneticText(u.prompt) + '</p></div>' +
-      (isSimplified() ? '<button type="button" class="simplified-speak-btn flex items-center gap-1.5 px-space-lg py-space-sm rounded-full bg-primary text-on-primary font-label-md text-label-md shadow-md active:scale-95" data-speak="' + escapeHtml(sc.scene + '。' + (sc.cue ? sc.cue + '。' : '') + u.prompt + '。' + order.map(function (oi) { return sc.options[oi].label; }).join('。')) + '"><span class="material-symbols-outlined text-[22px]">volume_up</span><span>' + phoneticText('再聽一次') + '</span></button>' : '') +
-      '<div class="flex flex-col sm:flex-row gap-space-md w-full max-w-lg" id="jungle-options">' +
+    var isFeeling = step === 1;
+    var promptText = isFeeling ? (sc.prompt || '故事裡的我覺得怎麼樣？') : '為什麼？';
+    var choices = isFeeling
+      ? STORY_EMOTIONS.map(function (e) { return { emoji: e.emoji, label: e.label, correct: e.label === sc.emotion }; })
+      : sc.options;
+    var order = isFeeling ? [0, 1, 2, 3] : getOptionOrder(sc);
+    var spoken = promptText + order.map(function (oi) { return choices[oi].label; }).join('。');
+    var html = storyTitleHtml(sc) +
+      '<div class="inline-flex bg-primary rounded-xl px-space-lg py-space-sm shadow-lg"><p class="font-headline-sm text-headline-sm text-on-primary text-center font-bold">❓ ' + (isFeeling ? (sc.prompt ? phoneticText(sc.prompt) : phoneticText('故事裡的我覺得怎麼樣？')) : phoneticText('為什麼？')) + '</p></div>' +
+      '<div class="' + (isFeeling ? 'grid grid-cols-2 sm:grid-cols-4' : 'flex flex-col sm:flex-row') + ' gap-space-md w-full max-w-2xl" id="jungle-options">' +
       order.map(function (oi) {
-        var o = sc.options[oi];
+        var o = choices[oi];
         var isOut = excludedOis.indexOf(oi) !== -1;
-        return '<button type="button" data-oi="' + oi + '" ' + (isOut ? 'disabled' : '') + ' class="jungle-opt flex-1 flex flex-col items-center gap-1.5 px-space-lg py-space-lg rounded-xl shadow-xl transition-all ' +
+        return '<button type="button" data-oi="' + oi + '" ' + (isOut ? 'disabled' : '') + ' class="jungle-opt flex-1 flex flex-col items-center justify-center gap-1.5 px-space-md py-space-md rounded-xl shadow-xl transition-all ' +
           (isOut ? 'bg-white/40 opacity-40 grayscale cursor-not-allowed' : 'bg-white/90 hover:bg-white active:scale-95') + '">' +
-          '<span class="text-[56px] leading-none">' + o.emoji + '</span>' +
+          (o.emoji ? '<span class="text-[48px] leading-none">' + o.emoji + '</span>' : '') +
           '<span class="font-label-lg text-label-lg text-on-surface text-center">' + phoneticText(o.label) + '</span>' +
           (isOut ? '<span class="text-[13px] text-on-surface-variant">' + phoneticText('已經試過囉') + '</span>' : '') +
           '</button>';
       }).join('') + '</div>' +
-      '<div id="jungle-feedback" class="min-h-[3rem]"></div>';
-    document.getElementById('jungle-content').innerHTML = html;
-    if (isSimplified()) speak(sc.scene + '。' + (sc.cue ? sc.cue + '。' : '') + u.prompt + '。' + order.map(function (oi) { return sc.options[oi].label; }).join('。'));
+      '<div id="jungle-feedback"></div>' +
+      toolRowHtml(speakBtnHtml(spoken) + backToStoryHtml());
+    document.getElementById('jungle-content').innerHTML = jungleStackHtml(html);
+    bindBackToStory(idx);
+    if (isSimplified()) speak(spoken);
+
     document.querySelectorAll('.jungle-opt:not(:disabled)').forEach(function (btn) {
       btn.addEventListener('click', function () {
         if (jungleAnswered) return;
         jungleAnswered = true;
         var oi = parseInt(btn.dataset.oi, 10);
-        var choice = sc.options[oi];
+        var choice = choices[oi];
         var prog = jungleProg(idx);
         prog.attempts += 1;
         document.querySelectorAll('.jungle-opt').forEach(function (b) { b.classList.add('opacity-50'); });
@@ -2116,49 +2229,89 @@
         btn.classList.add('ring-4', choice.correct ? 'ring-primary' : 'ring-outline');
         if (choice.correct) playSuccess(); else playWrong();
         var fb = document.getElementById('jungle-feedback');
+        var okHtml = '<div class="inline-flex items-center gap-space-xs px-space-md py-space-sm rounded-full bg-white/95 shadow-xl"><span class="font-label-md text-label-md text-on-surface">' + phoneticText('答對了！') + '</span></div>';
 
-        if (choice.correct) {
+        if (choice.correct && isFeeling) {
+          saveState();
+          if (isSimplified()) speak('答對了！');
+          fb.innerHTML = okHtml + '<div class="mt-space-sm"><button type="button" id="jungle-why-btn" class="px-space-lg h-14 rounded-full bg-primary text-on-primary font-label-md text-label-md shadow-xl">' + phoneticText('下一題') + ' →</button></div>';
+          document.getElementById('jungle-why-btn').addEventListener('click', function () { renderJungleQuestion(idx, 2); });
+        } else if (choice.correct) {
           prog.completed = true;
           saveState();
-          var nextIdx = idx < SCENARIOS.length - 1 ? idx + 1 : null;
-          if (isSimplified()) speak(choice.feedback);
-          fb.innerHTML = '<div class="inline-flex items-center gap-space-xs px-space-md py-space-sm rounded-full bg-white/95 shadow-xl">' +
-            '<span class="font-label-md text-label-md text-on-surface">' + phoneticText(choice.feedback) + '</span></div>' +
-            '<div class="mt-space-sm flex flex-col items-center gap-space-xs">' +
-            '<button type="button" id="jungle-next-btn" class="px-space-lg h-14 rounded-full bg-primary text-on-primary font-label-md text-label-md shadow-xl">' +
-            (nextIdx !== null ? phoneticText('下一關') + ' →' : '🎉 ' + phoneticText('全部完成')) + '</button>' +
-            '<button type="button" id="jungle-back-list-btn" class="font-label-sm text-label-sm text-white/90 underline underline-offset-2">' + phoneticText('回關卡列表') + '</button>' +
-            '</div>';
-          document.getElementById('jungle-next-btn').addEventListener('click', function () {
-            jungleAnswered = false;
-            if (nextIdx !== null) { startJungleLevel(nextIdx); } else { renderJungleMenu(); }
-          });
-          document.getElementById('jungle-back-list-btn').addEventListener('click', function () {
-            jungleAnswered = false;
-            renderJungleMenu();
-          });
+          if (isSimplified()) speak('答對了！');
+          fb.innerHTML = okHtml + '<div class="mt-space-sm"><button type="button" id="jungle-self-btn" class="px-space-lg h-14 rounded-full bg-primary text-on-primary font-label-md text-label-md shadow-xl">' + phoneticText('下一題') + ' →</button></div>';
+          document.getElementById('jungle-self-btn').addEventListener('click', function () { renderJungleSelf(idx); });
         } else {
           prog.wrong += 1;
           saveState();
           // 花仙子組隊出動助攻：排除這個答錯的選項，縮小範圍幫學生再試一次
           var fairy = pickAssistFairy();
           var nextExcluded = excludedOis.concat([oi]);
-          if (isSimplified()) speak(fairy.fairyName + '飛來幫忙。' + choice.feedback);
+          var hint = isFeeling ? '再想想，故事裡的我心裡覺得怎麼樣？' : '再想想，故事裡發生了什麼事？';
+          if (isSimplified()) speak(fairy.fairyName + '飛來幫忙。' + hint);
           fb.innerHTML = '<div class="flex items-center gap-space-sm px-space-md py-space-sm rounded-2xl bg-white/95 shadow-xl text-left max-w-sm mx-auto">' +
             '<img src="' + fairy.fairyImg + '" alt="' + fairy.fairyName + '" class="w-14 h-14 object-contain flex-shrink-0 fairy-float" />' +
             '<div><p class="font-label-sm text-label-sm text-primary font-bold">' + phoneticText(fairy.fairyName) + ' ' + phoneticText('飛來幫忙！') + '</p>' +
-            '<p class="font-body-sm text-body-sm text-on-surface">' + phoneticText(choice.feedback) + '</p></div></div>' +
+            '<p class="font-body-sm text-body-sm text-on-surface">' + (isFeeling ? phoneticText('再想想，故事裡的我心裡覺得怎麼樣？') : phoneticText('再想想，故事裡發生了什麼事？')) + '</p></div></div>' +
             '<div class="mt-space-sm"><button type="button" id="jungle-retry-btn" class="px-space-lg h-14 rounded-full bg-white text-on-surface font-label-md text-label-md shadow-xl">🔄 ' + phoneticText('再試一次') + '</button></div>';
           document.getElementById('jungle-retry-btn').addEventListener('click', function () {
-            jungleAnswered = false;
-            renderJungleScenario(idx, nextExcluded); // 重試只重來選擇題，不重播漫畫
+            renderJungleQuestion(idx, step, nextExcluded); // 重試只重來這一題
           });
         }
       });
     });
   }
 
-  // 有 AI 影片的關卡：先看影片，影片下面隨時可以「再看一次」或「回答問題」。影片載入失敗就退回四格故事
+  // 如果是你呢？連到自己的經驗：沒有對錯、不計分、不記錄，四種心情都接受
+  function renderJungleSelf(idx) {
+    var sc = SCENARIOS[idx];
+    var spoken = '如果是你，會覺得怎麼樣？' + STORY_EMOTIONS.map(function (e) { return e.label; }).join('。');
+    var nextIdx = idx < SCENARIOS.length - 1 ? idx + 1 : null;
+    setJungleTint(UNITS[sc.unit].tint);
+    renderJungleLevelBadge(idx);
+    renderJungleDots();
+    document.getElementById('jungle-content').innerHTML = jungleStackHtml(
+      storyTitleHtml(sc) +
+      '<div class="inline-flex bg-primary rounded-xl px-space-lg py-space-sm shadow-lg"><p class="font-headline-sm text-headline-sm text-on-primary text-center font-bold">💭 ' + phoneticText('如果是你，會覺得怎麼樣？') + '</p></div>' +
+      '<div class="grid grid-cols-2 sm:grid-cols-4 gap-space-md w-full max-w-2xl">' +
+      STORY_EMOTIONS.map(function (e, i) {
+        return '<button type="button" data-ei="' + i + '" class="jungle-self flex flex-col items-center justify-center gap-1.5 px-space-md py-space-md rounded-xl shadow-xl bg-white/90 hover:bg-white active:scale-95 transition-all"><span class="text-[48px] leading-none">' + e.emoji + '</span><span class="font-label-lg text-label-lg text-on-surface">' + phoneticText(e.label) + '</span></button>';
+      }).join('') + '</div>' +
+      '<div id="jungle-feedback"></div>' +
+      toolRowHtml(speakBtnHtml(spoken) + backToStoryHtml()));
+    bindBackToStory(idx);
+    if (isSimplified()) speak(spoken);
+
+    var picked = false;
+    document.querySelectorAll('.jungle-self').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        // 可以改選，下面的按鈕只需要放一次
+        document.querySelectorAll('.jungle-self').forEach(function (b) { b.classList.toggle('opacity-50', b !== btn); b.classList.toggle('ring-4', b === btn); b.classList.toggle('ring-primary', b === btn); });
+        playSuccess();
+        if (isSimplified()) speak('每一種心情都可以。');
+        if (picked) return;
+        picked = true;
+        document.getElementById('jungle-feedback').innerHTML =
+          '<div class="inline-flex px-space-md py-space-sm rounded-full bg-white/95 shadow-xl"><span class="font-label-md text-label-md text-on-surface">' + phoneticText('每一種心情都可以。') + '</span></div>' +
+          '<div class="mt-space-sm flex flex-wrap items-center justify-center gap-space-md">' +
+          '<button type="button" id="jungle-next-btn" class="px-space-lg h-14 rounded-full bg-primary text-on-primary font-label-md text-label-md shadow-xl">' +
+          (nextIdx !== null ? phoneticText('下一關') + ' →' : '🎉 ' + phoneticText('全部完成')) + '</button>' +
+          '<button type="button" id="jungle-back-list-btn" class="font-label-sm text-label-sm text-white/90 underline underline-offset-2">' + phoneticText('回關卡列表') + '</button>' +
+          '</div>';
+        document.getElementById('jungle-next-btn').addEventListener('click', function () {
+          jungleAnswered = false;
+          if (nextIdx !== null) { startJungleLevel(nextIdx); } else { renderJungleMenu(); }
+        });
+        document.getElementById('jungle-back-list-btn').addEventListener('click', function () {
+          jungleAnswered = false;
+          renderJungleMenu();
+        });
+      });
+    });
+  }
+
+  // 有 AI 影片的關卡：影片 → 故事卡。影片下面隨時可以「再看一次」或往下一步。影片載入失敗就直接看故事卡
   function renderJungleVideo(idx) {
     var sc = SCENARIOS[idx];
     setJungleTint(UNITS[sc.unit].tint);
@@ -2168,7 +2321,7 @@
       '<video id="jungle-video" src="' + JUNGLE_VIDEOS[idx + 1] + '" controls playsinline autoplay class="w-full max-w-2xl rounded-2xl border-4 border-white/80 shadow-2xl bg-black"></video>' +
       '<div class="flex flex-wrap items-center justify-center gap-space-sm">' +
       '<button type="button" id="jungle-video-replay" class="px-space-lg h-14 rounded-full bg-white text-on-surface font-label-md text-label-md shadow-lg flex items-center gap-1.5">🔄 ' + phoneticText('再看一次') + '</button>' +
-      '<button type="button" id="jungle-video-answer" class="px-space-lg h-14 rounded-full bg-primary text-on-primary font-label-md text-label-md shadow-lg flex items-center gap-1.5">❓ ' + phoneticText('回答問題') + '</button></div>';
+      '<button type="button" id="jungle-video-story" class="px-space-lg h-14 rounded-full bg-primary text-on-primary font-label-md text-label-md shadow-lg flex items-center gap-1.5">📖 ' + phoneticText('看故事') + '</button></div>';
     var v = document.getElementById('jungle-video');
     // 影片聲音永遠不能被關掉：不靜音、音量全開；播放時停掉朗讀，免得兩個聲音疊在一起；
     // 就算影片控制列的靜音鈕被按到，也立刻恢復有聲
@@ -2178,19 +2331,18 @@
     v.addEventListener('error', function () {
       if (jungleScreen === 'play' && jungleActiveIdx === idx) { delete JUNGLE_VIDEOS[idx + 1]; enterScenario(idx); }
     });
-    document.getElementById('jungle-video-replay').addEventListener('click', function () { v.currentTime = 0; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); });
-    document.getElementById('jungle-video-answer').addEventListener('click', function () { v.pause(); renderJungleScenario(idx); });
+    document.getElementById('jungle-video-replay').addEventListener('click', function () { v.currentTime = 0; var p = v.play(); if (p && p.catch) p.catch(function () {}); });
+    document.getElementById('jungle-video-story').addEventListener('click', function () {
+      v.pause();
+      junglePanelIndex = 0;
+      renderJungleStory(idx);
+    });
   }
 
   function enterScenario(idx) {
     junglePanelIndex = 0;
-    if (JUNGLE_VIDEOS[idx + 1]) {
-      renderJungleVideo(idx);
-    } else if (SCENARIOS[idx].panels && SCENARIOS[idx].panels.length) {
-      renderJunglePanels(idx);
-    } else {
-      renderJungleScenario(idx);
-    }
+    if (JUNGLE_VIDEOS[idx + 1]) renderJungleVideo(idx);
+    else renderJungleStory(idx);
   }
 
   function initJungle() {
