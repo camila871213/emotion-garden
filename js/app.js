@@ -62,6 +62,8 @@
   //  2. 朗讀引擎會念錯的字，只在「朗讀時」換成同音字，畫面上的字不變
   var SPEECH_FIXES = [
     [/考卷/g, '考絹'],   // 引擎把「考卷」的卷念成ㄐㄩㄢˇ，正確是ㄐㄩㄢˋ；「絹」也念ㄐㄩㄢˋ
+    [/盛(?=午餐|好以後)/g, '成'], // 盛飯的「盛」念ㄔㄥˊ，引擎可能念成ㄕㄥˋ；「成」念ㄔㄥˊ
+    [/照順序盛/g, '照順序成'],
     [/關係/g, '關細'],   // 引擎念成ㄒㄧ，正確是ㄍㄨㄢ ㄒㄧˋ；「細」念ㄒㄧˋ
     // 量詞「種」（每一種、這種、三種）要念ㄓㄨㄥˇ，引擎會念成ㄓㄨㄥˋ；「腫」念ㄓㄨㄥˇ。「種子、種下、種花」是別的詞，不動
     [/([一二兩三四五六七八九十每各這那哪多某])種(?!子|下|花|樹|植)/g, '$1腫']
@@ -1784,12 +1786,12 @@
         { label: '同學把東西送給我', correct: false }
       ] },
     // 第 5 關
-    { unit: 'self', emoji: '🧍', name: '排隊買午餐',
+    { unit: 'self', emoji: '🧍', name: '排隊盛午餐',
       cards: [
-        { emoji: '🧍', caption: '中午的時候，很多人會排隊買午餐。排隊讓大家知道誰先、誰後。' },
+        { emoji: '🧍', caption: '中午的時候，大家會在學校排隊盛午餐。排隊讓大家知道誰先、誰後。' },
         { emoji: '⏳', caption: '前面的人很多時，我要等比較久。我的肚子可能很餓，心裡有一點生氣。' },
-        { emoji: '🖐️', caption: '等待的時候，我可以在心裡慢慢數到十。前面的人買好以後，隊伍可能會往前走。' },
-        { emoji: '🍱', caption: '買午餐有時要等比較久，排隊讓大家照順序買。' }
+        { emoji: '🖐️', caption: '等待的時候，我可以在心裡慢慢數到十。前面的人盛好以後，隊伍可能會往前走。' },
+        { emoji: '🍱', caption: '盛午餐有時要等比較久，排隊讓大家照順序盛。' }
       ],
       practice: { type: 'do', caption: '等待的時候，我可以在心裡慢慢數到十。' },
       emotion: '生氣',
@@ -1969,8 +1971,19 @@
   // 每一關的 AI 故事影片（第一人稱社會性故事）。檔案放進 assets/jungle-videos/，再在這裡填上「關卡編號: 檔名」即可，例如：
   //   1: 'assets/jungle-videos/level-01.mp4',
   // 沒填（或影片載入失敗）的關卡，直接從故事卡開始。
+  // 影片本身沒有旁白時，改寫成 { src, cues }，播放時由網站即時朗讀；at＝那一句在影片裡開始的秒數。
   var JUNGLE_VIDEOS = {
-    2: 'assets/jungle-videos/level-02.mp4'
+    2: 'assets/jungle-videos/level-02.mp4',
+    5: { src: 'assets/jungle-videos/level-05.mp4', cues: [
+      { at: 0,     text: '排隊盛午餐' },
+      { at: 2.33,  text: '中午的時候，大家會在學校排隊盛午餐。' },
+      { at: 7.08,  text: '排隊讓大家知道誰先、誰後。' },
+      { at: 10.96, text: '前面的人很多時，我要等比較久。' },
+      { at: 15.0,  text: '我的肚子可能很餓，心裡有一點生氣。' },
+      { at: 19.42, text: '等待的時候，我可以在心裡慢慢數到十。' },
+      { at: 31.63, text: '前面的人盛好以後，隊伍可能會往前走。' },
+      { at: 36.21, text: '盛午餐有時要等比較久，排隊讓大家照順序盛。' }
+    ] }
   };
 
   // 左上角固定顯示「第幾關」（15 關的總編號，不再顯示處己／處人／處環境這些分類名稱）
@@ -2311,28 +2324,123 @@
     });
   }
 
+  // 沒有內嵌旁白的影片：播放時由網站一句一句朗讀。某一句還沒念完，影片就停在那一幕等它。
+  // 這是影片的聲音，所以不受「朗讀開關」影響。iOS 要有點按手勢才能發聲，因此一定由按鈕開始播放。
+  function narrateVideo(v, cues, playBtn) {
+    var next = 0, speaking = false, waiting = false, running = false;
+    var token = 0, guard = null, timer = null, utterance = null;
+    var synth = ('speechSynthesis' in window) ? window.speechSynthesis : null;
+
+    function hush() {
+      token++; clearTimeout(guard); speaking = false; waiting = false;
+      if (synth) synth.cancel();
+    }
+    function label() {
+      playBtn.innerHTML = running ? '⏸ ' + phoneticText('暫停') : '▶ ' + phoneticText('播放故事');
+    }
+    function playVideo() { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+    function say(text) {
+      hush();
+      if (!synth) return;
+      var mine = token;
+      function done() {
+        if (mine !== token) return;
+        clearTimeout(guard); speaking = false;
+        if (waiting) { waiting = false; playVideo(); }
+      }
+      utterance = new SpeechSynthesisUtterance(speechText(text)); // 保留參照，避免 iOS 提早回收而收不到 onend
+      utterance.lang = 'zh-TW';
+      utterance.rate = 0.92;
+      utterance.onend = done;
+      utterance.onerror = done;
+      speaking = true;
+      guard = setTimeout(done, text.length * 450 + 3000); // 萬一瀏覽器沒回報念完，影片也不會一直停住
+      synth.speak(utterance);
+    }
+    function tick() {
+      if (!v.isConnected || !v.getClientRects().length || document.hidden) { pause(); return; }
+      if (next >= cues.length) return;
+      if (speaking) {
+        if (!waiting && next > 0 && v.currentTime >= cues[next].at - 0.15) { waiting = true; v.pause(); }
+      } else if (v.currentTime >= cues[next].at) {
+        say(cues[next].text); next++;
+      }
+    }
+    function start() {
+      running = true;
+      label();
+      clearInterval(timer);
+      timer = setInterval(tick, 80);
+      playVideo();
+    }
+    function pause() {
+      if (!running) return;
+      running = false;
+      clearInterval(timer);
+      if (speaking && next > 0) next--; // 念到一半被暫停：繼續時整句重念
+      hush();
+      v.pause();
+      label();
+    }
+    function restart() {
+      clearInterval(timer);
+      hush();
+      next = 0;
+      v.currentTime = 0;
+      start();
+      tick(); // 在點按手勢裡念第一句
+    }
+    label();
+    playBtn.addEventListener('click', function () {
+      if (running) { pause(); return; }
+      if (v.ended || next === 0) { restart(); return; }
+      start();
+      tick();
+    });
+    v.addEventListener('click', function () { if (running) pause(); });
+    v.addEventListener('ended', function () { if (next >= cues.length) { running = false; clearInterval(timer); label(); } });
+    return { restart: restart, stop: function () { running = false; clearInterval(timer); hush(); } };
+  }
+
   // 有 AI 影片的關卡：影片 → 故事卡。影片下面隨時可以「再看一次」或往下一步。影片載入失敗就直接看故事卡
   function renderJungleVideo(idx) {
     var sc = SCENARIOS[idx];
     setJungleTint(UNITS[sc.unit].tint);
     renderJungleLevelBadge(idx);
     renderJungleDots();
-    document.getElementById('jungle-content').innerHTML =
-      '<video id="jungle-video" src="' + JUNGLE_VIDEOS[idx + 1] + '" controls playsinline autoplay class="w-full max-w-2xl rounded-2xl border-4 border-white/80 shadow-2xl bg-black"></video>' +
-      '<div class="flex flex-wrap items-center justify-center gap-space-sm">' +
+    var entry = JUNGLE_VIDEOS[idx + 1];
+    var cues = entry.cues || null;
+    var videoHtml = cues
+      ? '<video id="jungle-video" src="' + entry.src + '#t=0.1" playsinline muted preload="auto" class="w-full max-w-2xl rounded-2xl border-4 border-white/80 shadow-2xl bg-black"></video>'
+      : '<video id="jungle-video" src="' + entry + '" controls playsinline autoplay class="w-full max-w-2xl rounded-2xl border-4 border-white/80 shadow-2xl bg-black"></video>';
+    // 即時朗讀的影片不用瀏覽器的控制列，改用大按鈕播放／暫停
+    var playHtml = cues
+      ? '<button type="button" id="jungle-video-play" class="px-space-lg h-14 rounded-full bg-primary text-on-primary font-label-md text-label-md shadow-lg flex items-center gap-1.5"></button>'
+      : '';
+    document.getElementById('jungle-content').innerHTML = videoHtml +
+      '<div class="flex flex-wrap items-center justify-center gap-space-sm">' + playHtml +
       '<button type="button" id="jungle-video-replay" class="px-space-lg h-14 rounded-full bg-white text-on-surface font-label-md text-label-md shadow-lg flex items-center gap-1.5">🔄 ' + phoneticText('再看一次') + '</button>' +
       '<button type="button" id="jungle-video-story" class="px-space-lg h-14 rounded-full bg-primary text-on-primary font-label-md text-label-md shadow-lg flex items-center gap-1.5">📖 ' + phoneticText('看故事') + '</button></div>';
     var v = document.getElementById('jungle-video');
-    // 影片聲音永遠不能被關掉：不靜音、音量全開；播放時停掉朗讀，免得兩個聲音疊在一起；
-    // 就算影片控制列的靜音鈕被按到，也立刻恢復有聲
-    v.muted = false; v.volume = 1;
-    v.addEventListener('play', function () { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); });
-    v.addEventListener('volumechange', function () { if (v.muted) v.muted = false; });
+    var narrator = null;
+    if (cues) {
+      narrator = narrateVideo(v, cues, document.getElementById('jungle-video-play'));
+    } else {
+      // 影片聲音永遠不能被關掉：不靜音、音量全開；播放時停掉朗讀，免得兩個聲音疊在一起；
+      // 就算影片控制列的靜音鈕被按到，也立刻恢復有聲
+      v.muted = false; v.volume = 1;
+      v.addEventListener('play', function () { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); });
+      v.addEventListener('volumechange', function () { if (v.muted) v.muted = false; });
+    }
     v.addEventListener('error', function () {
       if (jungleScreen === 'play' && jungleActiveIdx === idx) { delete JUNGLE_VIDEOS[idx + 1]; enterScenario(idx); }
     });
-    document.getElementById('jungle-video-replay').addEventListener('click', function () { v.currentTime = 0; var p = v.play(); if (p && p.catch) p.catch(function () {}); });
+    document.getElementById('jungle-video-replay').addEventListener('click', function () {
+      if (narrator) { narrator.restart(); return; }
+      v.currentTime = 0; var p = v.play(); if (p && p.catch) p.catch(function () {});
+    });
     document.getElementById('jungle-video-story').addEventListener('click', function () {
+      if (narrator) narrator.stop();
       v.pause();
       junglePanelIndex = 0;
       renderJungleStory(idx);
