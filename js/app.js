@@ -2095,6 +2095,18 @@
       { at: 39.62, text: '同學可能說好，我加入後可能很開心。' },
       { at: 45.12, text: '同學也可能請我等下一回合。' },
       { at: 51.62, text: '我說出來，同學才會知道我想一起玩。' }
+    ] },
+    11: { src: 'assets/jungle-videos/level-11.mp4', ambient: true, cues: [
+      { at: 0.0, text: '熱鬧的園遊會' },
+      { at: 2.5, text: '學校有時候會舉辦園遊會。' },
+      { at: 6.71, text: '園遊會有攤位、音樂和很多人。' },
+      { at: 11.21, text: '有些人覺得熱鬧很好玩。' },
+      { at: 15.42, text: '聲音很大、人很多時，我可能會頭暈，覺得害怕。' },
+      { at: 23.12, text: '我可以告訴老師：「我想到安靜的地方休息。」' },
+      { at: 29.92, text: '換你說' },
+      { at: 35.42, text: '再說一次' },
+      { at: 41.92, text: '老師可能會陪我到人比較少的地方。' },
+      { at: 48.42, text: '熱鬧的地方有時讓人不舒服，休息是照顧自己的方法。' }
     ] }
   };
 
@@ -2438,13 +2450,16 @@
 
   // 沒有內嵌旁白的影片：播放時由網站一句一句朗讀。某一句還沒念完，影片就停在那一幕等它。
   // 這是影片的聲音，所以不受「朗讀開關」影響。iOS 要有點按手勢才能發聲，因此一定由按鈕開始播放。
-  function narrateVideo(v, cues, playBtn) {
+  function narrateVideo(v, cues, playBtn, ambient) {
     var next = 0, speaking = false, waiting = false, running = false;
+    // 影片自帶環境音（例如園遊會人聲）時：朗讀的時候壓低、其他時間聽得到，而且不能被靜音
+    function duck(on) { if (ambient) { v.muted = false; v.volume = on ? 0.25 : 0.8; } }
     var token = 0, guard = null, timer = null, utterance = null;
     var synth = ('speechSynthesis' in window) ? window.speechSynthesis : null;
 
     function hush() {
       token++; clearTimeout(guard); speaking = false; waiting = false;
+      duck(false);
       if (synth) synth.cancel();
     }
     function label() {
@@ -2457,7 +2472,7 @@
       var mine = token;
       function done() {
         if (mine !== token) return;
-        clearTimeout(guard); speaking = false;
+        clearTimeout(guard); speaking = false; duck(false);
         if (waiting) { waiting = false; playVideo(); }
       }
       utterance = new SpeechSynthesisUtterance(speechText(text)); // 保留參照，避免 iOS 提早回收而收不到 onend
@@ -2465,7 +2480,7 @@
       utterance.rate = 0.92;
       utterance.onend = done;
       utterance.onerror = done;
-      speaking = true;
+      speaking = true; duck(true);
       guard = setTimeout(done, text.length * 450 + 3000); // 萬一瀏覽器沒回報念完，影片也不會一直停住
       synth.speak(utterance);
     }
@@ -2523,7 +2538,7 @@
     var entry = JUNGLE_VIDEOS[idx + 1];
     var cues = entry.cues || null;
     var videoHtml = cues
-      ? '<video id="jungle-video" src="' + entry.src + '#t=0.1" playsinline muted preload="auto" class="w-full max-w-2xl rounded-2xl border-4 border-white/80 shadow-2xl bg-black"></video>'
+      ? '<video id="jungle-video" src="' + entry.src + '#t=0.1" playsinline' + (entry.ambient ? '' : ' muted') + ' preload="auto" class="w-full max-w-2xl rounded-2xl border-4 border-white/80 shadow-2xl bg-black"></video>'
       : '<video id="jungle-video" src="' + entry + '" controls playsinline autoplay class="w-full max-w-2xl rounded-2xl border-4 border-white/80 shadow-2xl bg-black"></video>';
     // 即時朗讀的影片不用瀏覽器的控制列，改用大按鈕播放／暫停
     var playHtml = cues
@@ -2536,7 +2551,11 @@
     var v = document.getElementById('jungle-video');
     var narrator = null;
     if (cues) {
-      narrator = narrateVideo(v, cues, document.getElementById('jungle-video-play'));
+      narrator = narrateVideo(v, cues, document.getElementById('jungle-video-play'), !!entry.ambient);
+      if (entry.ambient) {
+        v.muted = false; v.volume = 0.8;
+        v.addEventListener('volumechange', function () { if (v.muted) v.muted = false; });
+      }
     } else {
       // 影片聲音永遠不能被關掉：不靜音、音量全開；播放時停掉朗讀，免得兩個聲音疊在一起；
       // 就算影片控制列的靜音鈕被按到，也立刻恢復有聲
