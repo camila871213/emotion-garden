@@ -240,3 +240,16 @@ html.zy-mode .nav-link-mobile { padding: 0.25rem 1rem; flex: 0 0 auto; }
   }
   .nav-link-mobile { flex: 0 0 auto; padding-left: 1rem; padding-right: 1rem; }
 }
+
+/* 叢林題目「等太久」提示：正確答案加粗橘框。開了簡化動畫（body.reduced-motion）或系統減少動態時，只靜態顯示 */
+.jungle-opt.jungle-hint {
+  outline: 6px solid #f57c00;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 14px rgba(245, 124, 0, 0.35);
+  animation: jungleHintPulse 1.2s ease-in-out infinite;
+}
+@keyframes jungleHintPulse {
+  50% { outline-color: #ffb74d; box-shadow: 0 0 0 20px rgba(245, 124, 0, 0.12); }
+}
+body.reduced-motion .jungle-opt.jungle-hint { animation: none; }
+@media (prefers-reduced-motion: reduce) { .jungle-opt.jungle-hint { animation: none; } }

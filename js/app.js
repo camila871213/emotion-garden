@@ -220,7 +220,8 @@
       currentMood: null,
       voiceOn: true, // 朗讀開關：false＝不自動念出文字（影片聲音不受影響）
       reducedMotion: false, // 感官調節：關閉非必要的動畫效果（草地走動、彈開、閃光、蹦跳登場等）
-      jungleProgress: {} // 叢林冒險每一關的學習紀錄，key 是關卡索引：{ completed, attempts, wrong }
+      jungleProgress: {}, // 叢林冒險每一關的學習紀錄，key 是關卡索引：{ completed, attempts, wrong }
+      jungleLog: [] // 叢林題目每一次作答：{ at, level, step, attempt, result, seconds, hinted }
     };
     if (!raw) return defaults;
     try {
@@ -1424,6 +1425,7 @@
     var icon = document.getElementById('motion-toggle-icon');
     if (!state) return;
     icon.textContent = state.reducedMotion ? 'motion_photos_paused' : 'animation';
+    document.body.classList.toggle('reduced-motion', !!state.reducedMotion);
     btn.classList.toggle('bg-primary-fixed', !!state.reducedMotion);
     btn.title = state.reducedMotion ? '已簡化動畫，點一下恢復正常動畫' : '簡化動畫（適合感官敏感的孩子）';
   }
@@ -2200,6 +2202,7 @@
 
   // 關卡列表：沒有單元入口，直接是 15 關一條路。鎖住尚未解鎖的關卡，已完成的可以重玩
   function renderJungleMenu() {
+    clearJungleHintTimer();
     jungleScreen = 'menu';
     jungleActiveIdx = null;
     setJungleTint('bg-black/20');
@@ -2228,6 +2231,7 @@
   }
 
   function startJungleLevel(idx) {
+    jungleHintSeen = {};
     delete SCENARIOS[idx]._order; // 每次進關卡都重新洗牌選項順序，重玩練習時也不會背答案位置
     jungleScreen = 'play';
     jungleActiveIdx = idx;
@@ -2257,6 +2261,7 @@
 
   // 故事卡：一個畫面一張
   function renderJungleStory(idx) {
+    clearJungleHintTimer();
     var sc = SCENARIOS[idx];
     var panel = sc.cards[junglePanelIndex];
     var isLast = junglePanelIndex === sc.cards.length - 1;
@@ -2373,6 +2378,65 @@
     return sc._order;
   }
 
+  // ---------- 等太久就提示：題目一段時間沒作答，把正確答案框起來，再念一次題目 ----------
+  // 老師在「老師專用」裡調整；整台平板共用，跟學生資料分開存
+  var HINT_SETTINGS_KEY = 'eg_jungle_hint_v1';
+  var HINT_SECONDS_CHOICES = [5, 10, 15, 20, 30];
+  function loadHintSettings() {
+    var settings = { enabled: true, seconds: 10 };
+    try {
+      var saved = JSON.parse(localStorage.getItem(HINT_SETTINGS_KEY));
+      if (saved && typeof saved.enabled === 'boolean') settings.enabled = saved.enabled;
+      if (saved && HINT_SECONDS_CHOICES.indexOf(saved.seconds) !== -1) settings.seconds = saved.seconds;
+    } catch (e) {}
+    return settings;
+  }
+  function saveHintSettings(settings) {
+    try { localStorage.setItem(HINT_SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {}
+  }
+
+  var jungleHintTimer = null;
+  var jungleHintSeen = {}; // 這次進關卡已經看過提示的題目：按「再看故事」再回來作答，仍算「提示後」
+  function clearJungleHintTimer() { clearInterval(jungleHintTimer); jungleHintTimer = null; }
+
+  // 開始替目前這一題計時。只算畫面看得到的時間（切到別的頁面、換學生、螢幕關掉時暫停）
+  function watchJungleAnswer(correctBtn, seenKey, reminder) {
+    clearJungleHintTimer();
+    var settings = loadHintSettings();
+    var waited = 0, last = Date.now(), shown = false;
+    function advance() {
+      var now = Date.now();
+      if (!document.hidden && correctBtn.getClientRects().length) waited += Math.min(now - last, 1000);
+      last = now;
+    }
+    jungleHintTimer = setInterval(function () {
+      if (!correctBtn.isConnected) { clearJungleHintTimer(); return; }
+      advance();
+      if (shown || !settings.enabled || waited < settings.seconds * 1000) return;
+      shown = true;
+      jungleHintSeen[seenKey] = true;
+      correctBtn.classList.add('jungle-hint');
+      speak(reminder); // 朗讀開關關掉時只框、不念
+    }, 250);
+    return {
+      stop: function () {
+        advance();
+        clearJungleHintTimer();
+        correctBtn.classList.remove('jungle-hint');
+        return { seconds: Math.round(waited / 100) / 10, hinted: !!jungleHintSeen[seenKey] };
+      }
+    };
+  }
+
+  function logJungleAnswer(idx, step, attempt, correct, timing) {
+    if (!Array.isArray(state.jungleLog)) state.jungleLog = [];
+    state.jungleLog.push({
+      at: new Date().toISOString(), level: idx + 1, step: step, attempt: attempt,
+      result: !correct ? 'wrong' : (timing.hinted ? 'hinted' : 'self'),
+      seconds: timing.seconds, hinted: timing.hinted
+    });
+  }
+
   // 想一想：step 1 問心情（四種表情），step 2 問原因
   function renderJungleQuestion(idx, step, excludedOis) {
     excludedOis = excludedOis || [];
@@ -2407,6 +2471,10 @@
     bindBackToStory(idx);
     if (isSimplified()) speak(spoken);
 
+    var correctOi = 0;
+    choices.forEach(function (c, i) { if (c.correct) correctOi = i; });
+    var watch = watchJungleAnswer(document.querySelector('.jungle-opt[data-oi="' + correctOi + '"]'), idx + '-' + step, spoken);
+
     document.querySelectorAll('.jungle-opt:not(:disabled)').forEach(function (btn) {
       btn.addEventListener('click', function () {
         if (jungleAnswered) return;
@@ -2415,6 +2483,7 @@
         var choice = choices[oi];
         var prog = jungleProg(idx);
         prog.attempts += 1;
+        logJungleAnswer(idx, step, excludedOis.length + 1, choice.correct, watch.stop());
         document.querySelectorAll('.jungle-opt').forEach(function (b) { b.classList.add('opacity-50'); });
         btn.classList.remove('opacity-50');
         btn.classList.add('ring-4', choice.correct ? 'ring-primary' : 'ring-outline');
@@ -2904,6 +2973,9 @@
     var prog = st.jungleProgress || {};
     var perUnit = {};
     var totalDone = 0, totalAttempts = 0, totalWrong = 0;
+    var log = st.jungleLog || [];
+    var hintShown = log.filter(function (r) { return r.hinted; }).length;
+    var hintedCorrect = log.filter(function (r) { return r.result === 'hinted'; }).length;
     UNIT_KEYS.forEach(function (key) {
       var indices = unitIndices(key);
       var done = 0, attempts = 0, wrong = 0;
@@ -2924,7 +2996,9 @@
       totalScenarios: SCENARIOS.length,
       totalAttempts: totalAttempts,
       totalWrong: totalWrong,
-      errorRate: totalAttempts ? Math.round(totalWrong / totalAttempts * 100) : 0
+      errorRate: totalAttempts ? Math.round(totalWrong / totalAttempts * 100) : 0,
+      hintShown: hintShown,
+      hintedCorrect: hintedCorrect
     };
   }
 
@@ -2940,7 +3014,9 @@
     var summaryRows = [['學生姓名', '目前盆栽階段(0-6)', '目前甘露庫存', '已解鎖仙子數(共5)', '累計孵化次數', '日記篇數', '建立日期']];
     var jungleRows = [['學生姓名', '總完成關卡(共' + SCENARIOS.length + ')'].concat(
       UNIT_KEYS.map(function (k) { return UNITS[k].name + '完成'; })
-    ).concat(['累計答題次數', '累計錯誤次數', '錯誤率(%)'])];
+    ).concat(['累計答題次數', '累計錯誤次數', '錯誤率(%)', '提示出現次數', '提示後答對次數'])];
+    var answerRows = [['學生姓名', '作答時間', '關卡', '關卡名稱', '題目', '第幾次嘗試', '結果', '作答秒數', '出現提示']];
+    var resultLabels = { self: '自己答對', hinted: '提示後答對', wrong: '答錯' };
 
     profiles.forEach(function (p) {
       var st = loadState(p.id);
@@ -2952,12 +3028,18 @@
       var js = computeJungleStats(st);
       jungleRows.push([p.name, js.totalDone + '/' + js.totalScenarios].concat(
         UNIT_KEYS.map(function (k) { return js.perUnit[k].done + '/' + js.perUnit[k].total; })
-      ).concat([js.totalAttempts, js.totalWrong, js.errorRate]));
+      ).concat([js.totalAttempts, js.totalWrong, js.errorRate, js.hintShown, js.hintedCorrect]));
+      (st.jungleLog || []).forEach(function (r) {
+        var sc = SCENARIOS[r.level - 1];
+        answerRows.push([p.name, new Date(r.at).toLocaleString('zh-TW', { hour12: false }), r.level, sc ? sc.name : '',
+          r.step === 1 ? '心情' : '原因', r.attempt, resultLabels[r.result] || r.result, r.seconds, r.hinted ? '有' : '無']);
+      });
     });
 
     var sections = diaryRows
       .concat(summaryRows.length ? [[], ['— 學生總覽 —']].concat(summaryRows) : [])
-      .concat(jungleRows.length > 1 ? [[], ['— 叢林學習成效 —']].concat(jungleRows) : []);
+      .concat(jungleRows.length > 1 ? [[], ['— 叢林學習成效 —']].concat(jungleRows) : [])
+      .concat(answerRows.length > 1 ? [[], ['— 叢林作答與提示紀錄 —']].concat(answerRows) : []);
     var diaryCsv = '﻿' + sections.map(function (row) { return row.map(csvEscape).join(','); }).join('\r\n');
 
     var jsonText = JSON.stringify(fullBackup, null, 2);
@@ -2994,6 +3076,7 @@
   function buildFullBackup() {
     return {
       app: 'emotion-garden', version: 2, exportedAt: new Date().toISOString(),
+      settings: { jungleHint: loadHintSettings() }, // 僅供研究記錄；還原時不會覆蓋目前的老師設定
       profiles: loadProfiles().map(function (p) {
         return { id: p.id, name: p.name, avatar: p.avatar, createdAt: p.createdAt, pin: p.pin || '', difficulty: p.difficulty || 'hard', state: loadState(p.id) };
       })
@@ -3204,6 +3287,30 @@
   // 老師專用密碼鎖：避免學生在共用平板上誤按進入老師工具。第一次使用時設定密碼，之後每次都要輸入才能進入。
   var TEACHER_PIN_KEY = 'eg_teacher_pin_v1';
 
+  function renderHintSettings() {
+    var settings = loadHintSettings();
+    showModal('<div class="space-y-space-md"><h2 class="font-headline-sm text-headline-sm text-primary text-center">💡 叢林提示設定</h2>' +
+      '<p class="font-body-sm text-body-sm text-on-surface-variant">看完故事回答問題時，超過設定時間沒有作答，就把正確答案用橘色外框框起來，並念一次題目（學生關掉朗讀時只框不念）。這台平板上的學生共用這個設定。</p>' +
+      '<label class="flex items-center justify-between p-space-sm rounded-lg bg-surface-container-low font-label-md text-label-md text-on-surface">開啟提示' +
+      '<input type="checkbox" id="hint-enabled" class="w-6 h-6"' + (settings.enabled ? ' checked' : '') + ' /></label>' +
+      '<label class="flex items-center justify-between p-space-sm rounded-lg bg-surface-container-low font-label-md text-label-md text-on-surface">等待秒數' +
+      '<select id="hint-seconds" class="h-10 rounded-lg bg-surface px-space-md font-label-md text-label-md">' +
+      HINT_SECONDS_CHOICES.map(function (n) { return '<option value="' + n + '"' + (n === settings.seconds ? ' selected' : '') + '>' + n + ' 秒</option>'; }).join('') +
+      '</select></label>' +
+      '<p id="hint-msg" class="font-label-sm text-label-sm text-primary text-center min-h-[1.25rem]"></p>' +
+      '<button type="button" class="w-full h-12 rounded-full bg-primary text-on-primary font-label-md text-label-md" onclick="closeModal()">完成</button></div>');
+    var enabled = document.getElementById('hint-enabled');
+    var seconds = document.getElementById('hint-seconds');
+    function save() {
+      saveHintSettings({ enabled: enabled.checked, seconds: parseInt(seconds.value, 10) });
+      seconds.disabled = !enabled.checked;
+      document.getElementById('hint-msg').textContent = '已儲存';
+    }
+    seconds.disabled = !settings.enabled;
+    enabled.addEventListener('change', save);
+    seconds.addEventListener('change', save);
+  }
+
   function renderTeacherMenu() {
     var bs = backupStatus();
     showModal(
@@ -3211,6 +3318,7 @@
       '<h2 class="font-headline-sm text-headline-sm text-primary">🔒 老師專用工具</h2>' +
       '<p class="font-label-sm text-label-sm ' + (bs.stale ? 'text-error' : 'text-on-surface-variant') + '">備份狀態：' + bs.text + '</p>' +
       '<button type="button" id="teacher-menu-dashboard-btn" class="w-full h-14 rounded-full bg-primary text-on-primary font-label-md text-label-md">📊 查看學生學習成效</button>' +
+      '<button type="button" id="teacher-menu-hint-btn" class="w-full h-14 rounded-full bg-surface-container text-on-surface font-label-md text-label-md">💡 叢林提示設定</button>' +
       '<button type="button" id="teacher-menu-manage-btn" class="w-full h-14 rounded-full bg-surface-container text-on-surface font-label-md text-label-md">👤 管理學生（改難度／重設密碼）</button>' +
       '<button type="button" id="teacher-menu-export-btn" class="w-full h-14 rounded-full ' + (bs.stale ? 'bg-primary text-on-primary' : 'bg-surface-container text-on-surface') + ' font-label-md text-label-md">📥 匯出所有學生資料（備份）</button>' +
       '<button type="button" id="teacher-menu-restore-btn" class="w-full h-14 rounded-full bg-surface-container text-on-surface font-label-md text-label-md">📤 從備份還原</button>' +
@@ -3219,6 +3327,7 @@
     );
     document.getElementById('teacher-menu-dashboard-btn').addEventListener('click', renderTeacherDashboard);
     document.getElementById('teacher-menu-manage-btn').addEventListener('click', renderManageStudents);
+    document.getElementById('teacher-menu-hint-btn').addEventListener('click', renderHintSettings);
     document.getElementById('teacher-menu-export-btn').addEventListener('click', function () { exportAllStudentData(); refreshTeacherBtnHint(); });
     document.getElementById('teacher-menu-restore-btn').addEventListener('click', openRestorePicker);
     document.getElementById('teacher-menu-protect-btn').addEventListener('click', renderDataProtection);
