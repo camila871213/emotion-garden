@@ -1735,14 +1735,15 @@
     { unit: 'self', emoji: '📄', name: '考卷分數比我想的低',
       cards: [
         { emoji: '🏫', caption: '有時候，老師會在教室發考卷。我很想考 100 分。' },
-        { emoji: '📄', caption: '拿到考卷，我發現只有 58 分。分數和我想要的不一樣，我可能會覺得難過。' },
+        { emoji: '📄', caption: '拿到考卷，我發現是 58 分。分數和我想要的不一樣，我可能會覺得難過。' },
         { emoji: '🙋', caption: '我可以問老師：「這一題可以怎麼寫？」老師可能會陪我看寫錯的題目。' },
         { emoji: '🌱', caption: '考試分數有時高、有時低，看懂寫錯的題目能幫助我學習。' }
       ],
-      practice: { type: 'say', caption: '我可以問老師：「這一題可以怎麼寫？」' },
+      practice: { type: 'say', caption: '我可以問老師：「這一題可以怎麼寫？」',
+        feedback: '你練習了問老師問題，做得很好！' },
       emotion: '難過',
       options: [
-        { label: '我很想考 100 分，只有 58 分', correct: true },
+        { label: '我很想考 100 分，結果是 58 分', correct: true },
         { label: '考卷的分數比我想的高', correct: false }
       ] },
     // 第 2 關
@@ -1754,7 +1755,8 @@
         { emoji: '🗓️', caption: '老師可能會告訴我什麼時候補交。' },
         { emoji: '🤝', caption: '忘記帶作業是可能發生的事，老師知道以後，可能會幫我想辦法。' }
       ],
-      practice: { type: 'say', caption: '我可以告訴老師：「我忘記帶作業了。」' },
+      practice: { type: 'say', caption: '我可以告訴老師：「我忘記帶作業了。」',
+        feedback: '你練習了把事情告訴老師，做得很好！' },
       emotion: '害怕',
       options: [
         { label: '作業沒有帶，我不知道怎麼辦', correct: true },
@@ -1768,7 +1770,8 @@
         { emoji: '🌬️', caption: '我可以深呼吸一次，再看我的提示卡。提示卡上的字可能幫助我想起來。' },
         { emoji: '🤝', caption: '別人上台時也可能忘詞，忘詞是可能發生的事。' }
       ],
-      practice: { type: 'do', caption: '我可以深呼吸一次，再看我的提示卡。' },
+      practice: { type: 'do', caption: '我可以深呼吸一次，再看我的提示卡。',
+        feedback: '你練習了深呼吸、看提示卡，做得很好！' },
       emotion: '害怕',
       options: [
         { label: '忘記下一句，大家看著我', correct: true },
@@ -1782,7 +1785,8 @@
         { emoji: '✋', caption: '我可以告訴老師：「不是我拿的，請幫幫我。」老師可能會問大家發生了什麼事。' },
         { emoji: '🤝', caption: '別人有時候會弄錯，老師知道以後，可能會幫忙弄清楚。' }
       ],
-      practice: { type: 'say', caption: '我可以告訴老師：「不是我拿的，請幫幫我。」' },
+      practice: { type: 'say', caption: '我可以告訴老師：「不是我拿的，請幫幫我。」',
+        feedback: '你練習了請老師幫忙，做得很好！' },
       emotion: '難過',
       options: [
         { label: '我沒有拿，同學卻以為是我', correct: true },
@@ -1796,7 +1800,8 @@
         { emoji: '🖐️', caption: '等待的時候，我可以在心裡慢慢數到十。前面的人盛好以後，隊伍可能會往前走。' },
         { emoji: '🍱', caption: '盛午餐有時要等比較久，排隊讓大家照順序盛。' }
       ],
-      practice: { type: 'do', caption: '等待的時候，我可以在心裡慢慢數到十。' },
+      practice: { type: 'do', caption: '等待的時候，我可以在心裡慢慢數到十。',
+        feedback: '你練習了慢慢數到十，做得很好！' },
       emotion: '生氣',
       options: [
         { label: '肚子很餓，還要等很久', correct: true },
@@ -1810,7 +1815,8 @@
         { emoji: '🙋', caption: '我可以問同學：「我們輪流玩好嗎？」同學可能說好，也可能請我再等一下。' },
         { emoji: '🤝', caption: '鞦韆是大家一起用的，輪流讓不同的人有機會玩。' }
       ],
-      practice: { type: 'say', caption: '我可以問同學：「我們輪流玩好嗎？」' },
+      practice: { type: 'say', caption: '我可以問同學：「我們輪流玩好嗎？」',
+        feedback: '你練習了問同學要不要輪流玩，做得很好！' },
       emotion: '生氣',
       options: [
         { label: '我很想玩，可是要一直等', correct: true },
@@ -1825,7 +1831,8 @@
         { emoji: '💬', caption: '同學可能會告訴我哪裡不懂。' },
         { emoji: '🤝', caption: '做事情有困難時，說出來能讓小組知道怎麼分工。' }
       ],
-      practice: { type: 'say', caption: '我可以問同學：「你需要幫忙嗎？」' },
+      practice: { type: 'say', caption: '我可以問同學：「你需要幫忙嗎？」',
+        feedback: '你練習了關心同學，做得很好！' },
       emotion: '生氣',
       options: [
         { label: '小組的工作還沒做完', correct: true },
@@ -1839,7 +1846,8 @@
         { emoji: '🙋', caption: '我可以輕輕地問：「你玩完可以借我嗎？」同學可能答應，也可能還想再玩一會兒。' },
         { emoji: '🤝', caption: '我開口問過，同學才會知道我也想玩。' }
       ],
-      practice: { type: 'say', caption: '我可以輕輕地問：「你玩完可以借我嗎？」' },
+      practice: { type: 'say', caption: '我可以輕輕地問：「你玩完可以借我嗎？」',
+        feedback: '你練習了開口問同學借玩具，做得很好！' },
       emotion: '難過',
       options: [
         { label: '我很想玩，現在卻玩不到', correct: true },
@@ -1854,7 +1862,8 @@
         { emoji: '🧑‍🏫', caption: '老師知道以後，可能會幫忙。' },
         { emoji: '💛', caption: '我說出感覺，別人比較能知道我心裡在想什麼。' }
       ],
-      practice: { type: 'say', caption: '我可以告訴同學：「你這樣說，我覺得不舒服。」' },
+      practice: { type: 'say', caption: '我可以告訴同學：「你這樣說，我覺得不舒服。」',
+        feedback: '你練習了說出自己的感覺，做得很好！' },
       emotion: '難過',
       options: [
         { label: '同學笑我的鞋子', correct: true },
@@ -1869,7 +1878,8 @@
         { emoji: '🎲', caption: '同學也可能請我等下一回合。' },
         { emoji: '🤝', caption: '我說出來，同學才會知道我想一起玩。' }
       ],
-      practice: { type: 'say', caption: '我可以走過去問：「我可以一起玩嗎？」' },
+      practice: { type: 'say', caption: '我可以走過去問：「我可以一起玩嗎？」',
+        feedback: '你練習了開口說想一起玩，做得很好！' },
       prompt: '故事裡的我站在旁邊時，覺得怎麼樣？',
       emotion: '難過',
       options: [
@@ -1884,7 +1894,8 @@
         { emoji: '🙋', caption: '我可以告訴老師：「我想到安靜的地方休息。」老師可能會陪我到人比較少的地方。' },
         { emoji: '🌿', caption: '熱鬧的地方有時讓人不舒服，休息是照顧自己的方法。' }
       ],
-      practice: { type: 'say', caption: '我可以告訴老師：「我想到安靜的地方休息。」' },
+      practice: { type: 'say', caption: '我可以告訴老師：「我想到安靜的地方休息。」',
+        feedback: '你練習了告訴老師想休息，做得很好！' },
       emotion: '害怕',
       options: [
         { label: '聲音很大、人很多，我頭暈', correct: true },
@@ -1899,7 +1910,8 @@
         { emoji: '🙋', caption: '老師可能會告訴大家新的安排，例如改去博物館。' },
         { emoji: '🌦️', caption: '天氣會改變，行程有時候也會跟著改變。' }
       ],
-      practice: { type: 'say', caption: '我可以問老師：「接下來要做什麼？」' },
+      practice: { type: 'say', caption: '我可以問老師：「接下來要做什麼？」',
+        feedback: '你練習了問老師接下來的事，做得很好！' },
       emotion: '難過',
       options: [
         { label: '很期待的活動改變了', correct: true },
@@ -1911,12 +1923,13 @@
         { emoji: '🔔', caption: '學校有時候會舉行防災演習。演習是在練習災害來的時候，怎麼保護自己。' },
         { emoji: '🔊', caption: '警報聲很大，我可能覺得耳朵不舒服，心裡害怕。' },
         { emoji: '🛡️', caption: '聽到「地震」的口令，我可以趴下、掩護、穩住。' },
-        { emoji: '👆', caption: '搖晃停了，老師會告訴大家往哪裡走。' },
+        { emoji: '👆', caption: '搖晃停了，老師可能會告訴大家往哪裡走。' },
         { emoji: '🚶', caption: '大家排隊，用走的，慢慢到操場。' },
-        { emoji: '😌', caption: '演習結束後，警報聲會停下來，我可以放鬆。' },
+        { emoji: '😌', caption: '演習結束後，警報聲會停下來，我可能會慢慢覺得放鬆。' },
         { emoji: '🤝', caption: '防災演習是在練習保護大家的安全。' }
       ],
-      practice: { type: 'do', caption: '聽到「地震」的口令，我可以趴下、掩護、穩住。' },
+      practice: { type: 'do', caption: '聽到「地震」的口令，我可以趴下、掩護、穩住。',
+        feedback: '你練習了趴下、掩護、穩住，做得很好！' },
       emotion: '害怕',
       options: [
         { label: '警報聲突然很大聲', correct: true },
@@ -1931,7 +1944,8 @@
         { emoji: '👫', caption: '換座位也可能讓我認識新同學。' },
         { emoji: '🏫', caption: '座位有時會改變，我們還是在同一個班級。' }
       ],
-      practice: { type: 'say', caption: '我可以問老師：「我的新座位在哪裡？」' },
+      practice: { type: 'say', caption: '我可以問老師：「我的新座位在哪裡？」',
+        feedback: '你練習了問老師新座位在哪裡，做得很好！' },
       emotion: '害怕',
       options: [
         { label: '我不知道會坐在哪裡', correct: true },
@@ -1945,7 +1959,8 @@
         { emoji: '✋', caption: '老師知道以後，可能會打開窗戶。蜜蜂可能自己飛出去。' },
         { emoji: '🛡️', caption: '教室裡有蜜蜂時，老師會照顧大家的安全。' }
       ],
-      practice: { type: 'do', caption: '我可以安靜坐好，舉手告訴老師：「有蜜蜂。」' },
+      practice: { type: 'do', caption: '我可以安靜坐好，舉手告訴老師：「有蜜蜂。」',
+        feedback: '你練習了安靜坐好、舉手告訴老師，做得很好！' },
       emotion: '害怕',
       options: [
         { label: '蜜蜂突然飛進教室', correct: true },
@@ -1983,7 +1998,7 @@
       { at: 0,     text: '考卷分數比我想的低' },
       { at: 2.5,   text: '有時候，老師會在教室發考卷。' },
       { at: 7.5,   text: '我很想考 100 分。' },
-      { at: 12.0,  text: '拿到考卷，我發現只有 58 分。' },
+      { at: 12.0,  text: '拿到考卷，我發現是 58 分。' },
       { at: 17.5,  text: '分數和我想要的不一樣，我可能會覺得難過。' },
       { at: 23.5,  text: '我可以問老師：「這一題可以怎麼寫？」' },
       { at: 29.0,  text: '換你說' },
@@ -2117,15 +2132,14 @@
     12: { src: 'assets/jungle-videos/level-12.mp4', ambient: true, cues: [
       { at: 0.0, text: '下雨了，行程改變' },
       { at: 2.5, text: '學校有時候會安排校外教學。這次要去動物園，我很期待。' },
-      { at: 9.83, text: '我很期待到動物園玩。' },
-      { at: 13.83, text: '那一天可能突然下大雨。' },
-      { at: 18.04, text: '為了大家的安全，老師可能會改變行程。' },
-      { at: 23.54, text: '不能照原來的計畫玩，我可能會覺得難過。' },
-      { at: 29.47, text: '我可以問老師：「接下來要做什麼？」' },
-      { at: 33.58, text: '換你說' },
-      { at: 39.08, text: '再說一次' },
-      { at: 45.58, text: '老師可能會告訴大家新的安排，例如改去博物館。' },
-      { at: 51.58, text: '天氣會改變，行程有時候也會跟著改變。' }
+      { at: 9.83, text: '那一天可能突然下大雨。' },
+      { at: 14.04, text: '為了大家的安全，老師可能會改變行程。' },
+      { at: 19.54, text: '不能照原來的計畫玩，我可能會覺得難過。' },
+      { at: 25.47, text: '我可以問老師：「接下來要做什麼？」' },
+      { at: 29.58, text: '換你說' },
+      { at: 35.08, text: '再說一次' },
+      { at: 41.58, text: '老師可能會告訴大家新的安排，例如改去博物館。' },
+      { at: 47.58, text: '天氣會改變，行程有時候也會跟著改變。' }
     ] },
     13: { src: 'assets/jungle-videos/level-13.mp4', ambient: true, cues: [
       { at: 0.0, text: '防災演習' },
@@ -2134,10 +2148,10 @@
       { at: 18.18, text: '聽到「地震」的口令，我可以趴下、掩護、穩住。' },
       { at: 23.79, text: '換你做' },
       { at: 29.29, text: '再做一次' },
-      { at: 35.79, text: '搖晃停了，老師會告訴大家往哪裡走。' },
-      { at: 40.67, text: '大家排隊，用走的，慢慢到操場。' },
-      { at: 45.21, text: '演習結束後，警報聲會停下來，我可以放鬆。' },
-      { at: 50.96, text: '防災演習是在練習保護大家的安全。' } ] },
+      { at: 35.79, text: '搖晃停了，老師可能會告訴大家往哪裡走。' },
+      { at: 41.42, text: '大家排隊，用走的，慢慢到操場。' },
+      { at: 45.96, text: '演習結束後，警報聲會停下來，我可能會慢慢覺得放鬆。' },
+      { at: 53.13, text: '防災演習是在練習保護大家的安全。' } ] },
     14: { src: 'assets/jungle-videos/level-14.mp4', cues: [
       { at: 0.0, text: '換座位' },
       { at: 2.5, text: '教室的座位有時候會重新安排。' },
@@ -2351,11 +2365,22 @@
       storyTitleHtml(sc) +
       '<div class="inline-flex bg-primary rounded-xl px-space-lg py-space-sm shadow-lg"><p class="font-headline-sm text-headline-sm text-on-primary text-center font-bold">✏️ ' + phoneticText('練一練') + '</p></div>' +
       '<div class="max-w-2xl bg-white/95 rounded-xl px-space-xl py-space-lg shadow-md"><p class="font-headline-md text-headline-md text-on-surface text-center leading-relaxed">' + phoneticText(pr.caption) + '</p></div>' +
-      '<p class="font-headline-sm text-headline-sm text-white drop-shadow-lg">' + (isSay ? '🗣️ ' + phoneticText('換我說說看') : '🙌 ' + phoneticText('換我做做看')) + '</p>' +
-      '<button type="button" id="jungle-practice-done" class="px-space-xl h-14 rounded-full bg-primary text-on-primary font-label-md text-label-md shadow-xl">' + phoneticText('我練習好了') + ' →</button>' +
+      '<p id="jungle-practice-cue" class="font-headline-sm text-headline-sm text-white drop-shadow-lg">' + (isSay ? '🗣️ ' + phoneticText('換我說說看') : '🙌 ' + phoneticText('換我做做看')) + '</p>' +
+      '<div id="jungle-feedback"><button type="button" id="jungle-practice-done" class="px-space-xl h-14 rounded-full bg-primary text-on-primary font-label-md text-label-md shadow-xl">' + phoneticText('我練習好了') + '</button></div>' +
       toolRowHtml(speakBtnHtml(pr.caption) + backToStoryHtml()));
     bindBackToStory(idx);
-    document.getElementById('jungle-practice-done').addEventListener('click', function () { renderJungleQuestion(idx, 1); });
+    // 練習完先肯定學生做了什麼，再往下一題。系統不判斷說得對不對，所以只肯定「有練習」
+    document.getElementById('jungle-practice-done').addEventListener('click', function () {
+      playSuccess();
+      if (isSimplified()) speak(pr.feedback);
+      document.getElementById('jungle-practice-cue').remove(); // 讓出位置，平板橫放時「下一題」才不會被擠到畫面外
+      document.getElementById('jungle-feedback').innerHTML =
+        '<div class="inline-flex px-space-lg py-space-sm rounded-full bg-white/95 shadow-xl"><span class="font-headline-sm text-headline-sm text-on-surface">🌟 ' + phoneticText(pr.feedback) + '</span></div>' +
+        '<div class="mt-space-sm"><button type="button" id="jungle-question-btn" class="px-space-lg h-14 rounded-full bg-primary text-on-primary font-label-md text-label-md shadow-xl">' + phoneticText('下一題') + ' →</button></div>';
+      var nextBtn = document.getElementById('jungle-question-btn');
+      nextBtn.addEventListener('click', function () { renderJungleQuestion(idx, 1); });
+      nextBtn.scrollIntoView({ block: 'nearest' });
+    });
     if (isSimplified()) speak(pr.caption);
   }
 
