@@ -1745,7 +1745,9 @@
       options: [
         { label: '我很想考 100 分，結果是 58 分', correct: true },
         { label: '考卷的分數比我想的高', correct: false }
-      ] },
+      ],
+      belief: { cue: '我以為', caption: '我考 100 分', sub: '其實，是 58 分。', prompt: '我這樣想，會覺得怎麼樣？', emotion: '開心',
+        feedback: '我以為考 100 分，所以覺得開心。' } },
     // 第 2 關
     { unit: 'self', emoji: '📓', name: '忘記帶作業的時候',
       cards: [
@@ -1791,7 +1793,9 @@
       options: [
         { label: '我沒有拿，同學卻以為是我', correct: true },
         { label: '同學把東西送給我', correct: false }
-      ] },
+      ],
+      belief: { cue: '同學以為', caption: '是我拿的', sub: '其實，我沒有拿。', prompt: '同學這樣想，會覺得怎麼樣？', emotion: '生氣',
+        feedback: '同學以為是我拿的，所以覺得生氣。' } },
     // 第 5 關
     { unit: 'self', emoji: '🧍', name: '排隊盛午餐',
       cards: [
@@ -1837,7 +1841,9 @@
       options: [
         { label: '小組的工作還沒做完', correct: true },
         { label: '報告已經全部做好了', correct: false }
-      ] },
+      ],
+      belief: { cue: '我以為', caption: '同學在偷懶', sub: '其實，同學不知道怎麼做。', prompt: '我這樣想，會覺得怎麼樣？', emotion: '生氣',
+        feedback: '我以為同學在偷懶，所以覺得生氣。' } },
     // 第 8 關
     { unit: 'social', emoji: '🚗', name: '我想玩玩具車',
       cards: [
@@ -1885,7 +1891,9 @@
       options: [
         { label: '我很想玩，同學沒注意到我', correct: true },
         { label: '我不喜歡玩遊戲', correct: false }
-      ] },
+      ],
+      belief: { cue: '我以為', caption: '同學不想跟我玩', sub: '其實，他們沒看到我。', prompt: '我這樣想，會覺得怎麼樣？', emotion: '難過',
+        feedback: '我以為同學不想跟我玩，所以覺得難過。' } },
     // 第 11 關
     { unit: 'env', emoji: '🎪', name: '熱鬧的園遊會',
       cards: [
@@ -1965,7 +1973,9 @@
       options: [
         { label: '蜜蜂突然飛進教室', correct: true },
         { label: '教室裡開了電風扇', correct: false }
-      ] }
+      ],
+      belief: { cue: '我以為', caption: '蜜蜂還在教室裡', sub: '其實，蜜蜂飛走了。', prompt: '我這樣想，會覺得怎麼樣？', emotion: '害怕',
+        feedback: '我以為蜜蜂還在教室裡，所以覺得害怕。' } }
   ];
 
   var UNIT_KEYS = ['self', 'social', 'env'];
@@ -2256,7 +2266,7 @@
   var junglePanelIndex = 0;
   var jungleTouchStartX = null;
 
-  // 每一關的順序：（有影片的先看影片）→ 故事卡 → 練一練 → 想一想（心情、原因）
+  // 每一關的順序：（有影片的先看影片）→ 故事卡 → 練一練 → 想一想（心情、原因；第 1、4、7、10、15 關再加一題信念）
   // 心情選項固定用紙本測驗的四種表情
   var STORY_EMOTIONS = [
     { emoji: '😊', label: '開心' },
@@ -2522,11 +2532,11 @@
           fb.innerHTML = okHtml + '<div class="mt-space-sm"><button type="button" id="jungle-why-btn" class="px-space-lg h-14 rounded-full bg-primary text-on-primary font-label-md text-label-md shadow-xl">' + phoneticText('下一題') + ' →</button></div>';
           document.getElementById('jungle-why-btn').addEventListener('click', function () { renderJungleQuestion(idx, 2); });
         } else if (choice.correct) {
-          prog.completed = true;
+          if (!sc.belief) prog.completed = true; // 有信念題的關卡，答完信念題才算完成
           saveState();
           if (isSimplified()) speak('答對了！');
           fb.innerHTML = okHtml + '<div class="mt-space-sm"><button type="button" id="jungle-self-btn" class="px-space-lg h-14 rounded-full bg-primary text-on-primary font-label-md text-label-md shadow-xl">' + phoneticText('下一題') + ' →</button></div>';
-          document.getElementById('jungle-self-btn').addEventListener('click', function () { renderJungleSelf(idx); });
+          document.getElementById('jungle-self-btn').addEventListener('click', function () { if (sc.belief) renderJungleBelief(idx, 1); else renderJungleSelf(idx); });
         } else {
           prog.wrong += 1;
           saveState();
@@ -2544,6 +2554,76 @@
             renderJungleQuestion(idx, step, nextExcluded); // 重試只重來這一題
           });
         }
+      });
+    });
+  }
+
+  // 信念題：心情跟著「以為的事」走。分三步，一次只多一樣東西：
+  // 1 想法泡泡（以為）→ 2 加上「其實」→ 3 收起「其實」，留下泡泡和四種心情
+  function renderJungleBelief(idx, step, excludedOis) {
+    excludedOis = excludedOis || [];
+    jungleAnswered = false;
+    clearJungleHintTimer();
+    var sc = SCENARIOS[idx], bl = sc.belief, asking = step === 3;
+    setJungleTint(UNITS[sc.unit].tint);
+    renderJungleLevelBadge(idx);
+    renderJungleDots();
+    var thought = bl.cue + bl.caption + '。';
+    var spoken = step === 1 ? thought : step === 2 ? bl.sub
+      : thought + bl.prompt + STORY_EMOTIONS.map(function (e) { return e.label; }).join('。');
+    var dot = function (px) { return '<i style="display:block;width:' + px + 'px;height:' + px + 'px;border-radius:50%;background:#fff;flex-shrink:0"></i>'; };
+    var html = (asking ? '' : storyTitleHtml(sc)) +
+      '<div class="flex items-center justify-center gap-1.5">' +
+        '<span aria-hidden="true" style="font-size:56px;line-height:1">🧒</span>' + dot(9) + dot(15) +
+        '<div class="bg-white shadow-xl px-space-lg py-space-xs" style="border-radius:999px">' +
+          '<p class="font-body-md text-body-md text-on-surface-variant">' + phoneticText(bl.cue) + '</p>' +
+          '<p class="font-headline-md text-headline-md text-on-surface font-bold">' + phoneticText(bl.caption) + '</p></div></div>' +
+      (step === 2 ? '<div class="rounded-xl bg-white/90 shadow-lg px-space-lg py-space-sm"><p class="font-headline-sm text-headline-sm text-on-surface">👀 ' + phoneticText(bl.sub) + '</p></div>' : '') +
+      (asking
+        ? '<div class="inline-flex bg-primary rounded-xl px-space-lg py-space-sm shadow-lg"><p class="font-headline-sm text-headline-sm text-on-primary text-center font-bold">❓ ' + phoneticText(bl.prompt) + '</p></div>' +
+          '<div class="grid grid-cols-2 sm:grid-cols-4 gap-space-md w-full max-w-2xl" id="jungle-options">' +
+          STORY_EMOTIONS.map(function (e, oi) {
+            var isOut = excludedOis.indexOf(oi) !== -1;
+            return '<button type="button" data-oi="' + oi + '" ' + (isOut ? 'disabled' : '') + ' class="jungle-opt flex flex-col items-center justify-center gap-1.5 px-space-md py-space-sm rounded-xl shadow-xl transition-all ' +
+              (isOut ? 'bg-white/40 opacity-40 grayscale cursor-not-allowed' : 'bg-white/90 hover:bg-white active:scale-95') + '">' +
+              '<span class="text-[48px] leading-none">' + e.emoji + '</span><span class="font-label-lg text-label-lg text-on-surface text-center">' + phoneticText(e.label) + '</span></button>';
+          }).join('') + '</div><div id="jungle-feedback"></div>'
+        : '<button type="button" id="jungle-belief-next" class="px-space-xl h-14 rounded-full bg-primary text-on-primary font-label-md text-label-md shadow-xl">' + phoneticText('下一步') + ' →</button>') +
+      '<div id="jungle-belief-tools">' + toolRowHtml(speakBtnHtml(spoken) + backToStoryHtml()) + '</div>';
+    document.getElementById('jungle-content').innerHTML = jungleStackHtml(html);
+    bindBackToStory(idx);
+    if (isSimplified()) speak(spoken);
+    if (!asking) {
+      document.getElementById('jungle-belief-next').addEventListener('click', function () { renderJungleBelief(idx, step + 1); });
+      return;
+    }
+
+    var correctOi = STORY_EMOTIONS.map(function (e) { return e.label; }).indexOf(bl.emotion);
+    var watch = watchJungleAnswer(document.querySelector('.jungle-opt[data-oi="' + correctOi + '"]'), idx + '-3', spoken);
+    document.querySelectorAll('.jungle-opt:not(:disabled)').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (jungleAnswered) return;
+        jungleAnswered = true;
+        var oi = parseInt(btn.dataset.oi, 10), correct = oi === correctOi;
+        var prog = jungleProg(idx);
+        prog.attempts += 1;
+        logJungleAnswer(idx, 3, excludedOis.length + 1, correct, watch.stop());
+        document.querySelectorAll('.jungle-opt').forEach(function (b) { b.classList.toggle('opacity-50', b !== btn); });
+        btn.classList.add('ring-4', correct ? 'ring-primary' : 'ring-outline');
+        if (correct) playSuccess(); else playWrong();
+        if (correct) prog.completed = true; else prog.wrong += 1;
+        saveState();
+        if (isSimplified()) speak(correct ? bl.feedback : '再看看泡泡裡的想法。');
+        var fb = document.getElementById('jungle-feedback');
+        document.getElementById('jungle-belief-tools').remove(); // 讓出位置，平板橫放時按鈕才不會被擠到畫面外
+        fb.className = 'flex flex-wrap items-center justify-center gap-space-sm';
+        fb.innerHTML = '<div class="inline-flex px-space-lg py-space-sm rounded-full bg-white/95 shadow-xl"><span class="font-label-lg text-label-lg text-on-surface">' + (correct ? phoneticText(bl.feedback) : phoneticText('再看看泡泡裡的想法。')) + '</span></div>' +
+          '<div><button type="button" id="jungle-belief-go" class="px-space-lg h-14 rounded-full ' + (correct ? 'bg-primary text-on-primary' : 'bg-white text-on-surface') + ' font-label-md text-label-md shadow-xl">' + (correct ? phoneticText('下一題') + ' →' : '🔄 ' + phoneticText('再試一次')) + '</button></div>';
+        var go = document.getElementById('jungle-belief-go');
+        go.addEventListener('click', function () {
+          if (correct) renderJungleSelf(idx); else renderJungleBelief(idx, 3, excludedOis.concat([oi]));
+        });
+        go.scrollIntoView({ block: 'nearest' });
       });
     });
   }
@@ -3057,7 +3137,7 @@
       (st.jungleLog || []).forEach(function (r) {
         var sc = SCENARIOS[r.level - 1];
         answerRows.push([p.name, new Date(r.at).toLocaleString('zh-TW', { hour12: false }), r.level, sc ? sc.name : '',
-          r.step === 1 ? '心情' : '原因', r.attempt, resultLabels[r.result] || r.result, r.seconds, r.hinted ? '有' : '無']);
+          r.step === 1 ? '心情' : r.step === 3 ? '信念' : '原因', r.attempt, resultLabels[r.result] || r.result, r.seconds, r.hinted ? '有' : '無']);
       });
     });
 
